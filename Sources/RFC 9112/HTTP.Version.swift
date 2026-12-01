@@ -1,0 +1,15 @@
+public import RFC_9110
+
+extension IETF.RFC.`9112` {
+    public enum Version {}
+}
+
+extension IETF.RFC.`9112`.Version {
+    public static var value: IETF.RFC.`9110`.Version {
+        do {
+            return try IETF.RFC.`9110`.Version(major: 1, minor: 1)
+        } catch {
+            preconditionFailure("HTTP/1.1 is a valid version: \(error)")
+        }
+    }
+}

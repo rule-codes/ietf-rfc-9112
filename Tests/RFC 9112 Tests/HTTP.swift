@@ -1,0 +1,13 @@
+import RFC_9110
+
+@testable import RFC_9112
+
+typealias HTTP = IETF.RFC.`9112`
+
+var http10: IETF.RFC.`9110`.Version {
+    do {
+        return try IETF.RFC.`9110`.Version(major: 1, minor: 0)
+    } catch {
+        preconditionFailure("HTTP/1.0 is a valid version: \(error)")
+    }
+}
