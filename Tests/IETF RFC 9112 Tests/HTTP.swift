@@ -1,6 +1,6 @@
 import RFC_9110
 
-@testable import RFC_9112
+@testable import IETF_RFC_9112
 
 typealias HTTP = IETF.RFC.`9112`
 
