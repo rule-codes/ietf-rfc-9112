@@ -32,7 +32,7 @@
             }
 
             guard !tokens.isEmpty else { throw .empty }
-            return Output(options: Set(tokens.map { $0.rawValue.lowercased() }))
+            return Output(options: Set(tokens.map { $0.description.lowercased() }))
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {

@@ -20,6 +20,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main", traits: ["Coder"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
@@ -81,13 +82,14 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
-                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
-                .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
-                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Serializer", package: "serializer"),
             ]
         ),
         .testTarget(
@@ -95,10 +97,11 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 9112"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
-                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Cursor", package: "cursor"),
             ]
         ),
     ],

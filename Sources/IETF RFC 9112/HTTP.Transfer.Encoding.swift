@@ -97,12 +97,6 @@ extension IETF.RFC.`9112`.Transfer.Encoding: CustomStringConvertible {
 extension IETF.RFC.`9112` {
 
     static func asciiLowercased(_ token: String) -> String {
-        String(
-            String.UnicodeScalarView(
-                token.unicodeScalars.map {
-                    (0x41...0x5A).contains($0.value) ? Unicode.Scalar(UInt8(truncatingIfNeeded: $0.value + 0x20)) : $0
-                }
-            )
-        )
+        String(decoding: token.utf8.map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }, as: UTF8.self)
     }
 }

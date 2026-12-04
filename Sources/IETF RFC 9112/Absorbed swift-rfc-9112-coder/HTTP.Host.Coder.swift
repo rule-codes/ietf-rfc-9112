@@ -24,9 +24,7 @@
 
         public typealias Output = IETF.RFC.`9112`.Host
 
-        public typealias Failure = IETF.RFC.`9112`.Host.Failure
-
-        public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9112`.Host {
+        public borrowing func parse(_ input: inout Input) throws(IETF.RFC.`9112`.Host.Failure) -> IETF.RFC.`9112`.Host {
             let token = Scanning.take(&input) { byte in
                 byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
@@ -37,7 +35,7 @@
         public borrowing func serialize(
             _ output: IETF.RFC.`9112`.Host,
             into buffer: inout Buffer
-        ) throws(Failure) {
+        ) throws(IETF.RFC.`9112`.Host.Failure) {
             buffer.append(contentsOf: Scanning.bytes(output.description))
         }
     }
@@ -93,7 +91,7 @@
 
                 guard values.count == 1 else { throw .duplicated(count: values.count) }
 
-                let host = try IETF.RFC.`9112`.Host(text: value.rawValue)
+                let host = try IETF.RFC.`9112`.Host(text: value.text)
 
                 guard case .absolute(let uri) = target else { return host }
 

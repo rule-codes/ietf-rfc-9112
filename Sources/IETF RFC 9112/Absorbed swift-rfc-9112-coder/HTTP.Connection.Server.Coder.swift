@@ -32,8 +32,7 @@
         public var isReadingBody: Bool { server.isReadingBody }
 
         public mutating func receive(_ bytes: [Byte]) throws(Error) {
-            let phase: IETF.RFC.`9112`.Message.Coder.Phase
-            if case .body = server.state { phase = .body } else { phase = .head }
+            let phase: IETF.RFC.`9112`.Message.Coder.Phase = if case .body = server.state { .body } else { .head }
 
             do throws(IETF.RFC.`9112`.Message.Coder.Error) {
                 try messages.append(bytes, accumulating: phase)

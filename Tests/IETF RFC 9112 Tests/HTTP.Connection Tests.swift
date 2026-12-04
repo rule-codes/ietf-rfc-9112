@@ -1,9 +1,22 @@
+import Cardinal
 import IETF_RFC_9112
 import RFC_9110
 import Testing
 
 @Suite
 struct `HTTP.Connection Tests` {
+
+    @Test
+    func `a Kelvin sign does not become an ASCII k in a connection option`() {
+        let connection = IETF.RFC.`9112`.Connection(options: ["\u{212A}eep-alive"])
+        #expect(!connection.hasKeepAlive)
+    }
+
+    @Test
+    func `ASCII connection options are case-insensitive`() {
+        #expect(IETF.RFC.`9112`.Connection(options: ["Keep-Alive"]).hasKeepAlive)
+        #expect(IETF.RFC.`9112`.Connection(options: ["CLOSE"]).hasClose)
+    }
 
     @Test
     func `close ends persistence on any version`() {

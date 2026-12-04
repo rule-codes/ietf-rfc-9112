@@ -57,13 +57,13 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
 
 extension IETF.RFC.`9112`.Connection.Pipeline {
 
-    public func age(at moment: IETF.RFC.`9110`.Date) -> Int? {
+    public func age(at moment: IETF.RFC.`9110`.Date) -> Duration? {
         guard let oldest = pending.first else { return nil }
-        return moment.secondsSinceEpoch - oldest.moment.secondsSinceEpoch
+        return .seconds(moment.secondsSinceEpoch - oldest.moment.secondsSinceEpoch)
     }
 
-    public func hasTimedOut(at moment: IETF.RFC.`9110`.Date, after seconds: Int) -> Bool {
+    public func hasTimedOut(at moment: IETF.RFC.`9110`.Date, after timeout: Duration) -> Bool {
         guard let age = age(at: moment) else { return false }
-        return age > seconds
+        return age > timeout
     }
 }

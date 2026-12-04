@@ -4,6 +4,14 @@ import Testing
 @Suite
 struct `HTTP.Transfer.Encoding Tests` {
 
+    @Test(arguments: ["Chunked", "CHUNKED", "cHuNkEd"])
+    func `a transfer coding name is case-insensitive`(_ name: String) {
+        let encoding = IETF.RFC.`9112`.Transfer.Encoding(codingName: name)
+        #expect(encoding.isChunked)
+        #expect(encoding == .chunked)
+        #expect(IETF.RFC.`9112`.Transfer.Encoding.list([.gzip, encoding]).isChunkedFinal)
+    }
+
     @Test
     func `a nested list is flattened so the chunked checks see every coding`() {
         let inner = IETF.RFC.`9112`.Transfer.Encoding.list([.gzip, .chunked])

@@ -1,17 +1,19 @@
 #if Coder
+    public import Cardinal
+
     extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
 
         public struct Size: Equatable, Hashable, Sendable {
 
-            public let rawValue: Int
+            public let count: Cardinal
 
-            public init?(_ rawValue: Int) {
-                guard rawValue > 0 else { return nil }
-                self.rawValue = rawValue
+            public init?(_ count: Cardinal) {
+                guard count > .zero else { return nil }
+                self.count = count
             }
 
-            private init(positive rawValue: Int) {
-                self.rawValue = rawValue
+            private init(positive count: Cardinal) {
+                self.count = count
             }
         }
     }

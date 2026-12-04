@@ -1,3 +1,4 @@
+public import Cardinal
 public import RFC_9110
 
 extension IETF.RFC.`9112`.Message.Body {
@@ -6,7 +7,7 @@ extension IETF.RFC.`9112`.Message.Body {
 
         case none
 
-        case length(Int)
+        case length(Cardinal)
 
         case chunked
 
@@ -31,7 +32,7 @@ extension IETF.RFC.`9112`.Message.Body.Length {
     public init(
         _ context: Context,
         transferEncoding: IETF.RFC.`9112`.Transfer.Encoding? = nil,
-        contentLength: Int? = nil
+        contentLength: Cardinal? = nil
     ) throws(Error) {
         if case .response(let status, let method) = context {
             if method == .head {
@@ -91,14 +92,14 @@ extension IETF.RFC.`9112`.Message.Body.Length {
     public var hasBody: Bool {
         switch self {
         case .none: false
-        case .length(let count): count > 0
+        case .length(let count): count > .zero
         case .chunked, .untilClose, .tunnel: true
         }
     }
 
-    public var fixed: Int? {
+    public var fixed: Cardinal? {
         switch self {
-        case .none: 0
+        case .none: .zero
         case .length(let count): count
         case .chunked, .untilClose, .tunnel: nil
         }

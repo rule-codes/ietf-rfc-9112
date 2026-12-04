@@ -1,5 +1,6 @@
 #if Coder
     public import Byte
+    import Cardinal
     public import Coder
     public import Cursor
     import Parser
@@ -60,7 +61,7 @@
             let headers = IETF.RFC.`9110`.Message.Headers(fields)
 
             let transferEncoding: IETF.RFC.`9112`.Transfer.Encoding?
-            let contentLength: Int?
+            let contentLength: Cardinal?
             do throws(Framing.Error) {
                 transferEncoding = try Framing.transferEncoding(in: headers)
                 contentLength = try Framing.contentLength(in: headers)

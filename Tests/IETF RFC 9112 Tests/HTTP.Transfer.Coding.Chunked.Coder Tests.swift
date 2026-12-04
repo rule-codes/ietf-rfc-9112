@@ -1,5 +1,6 @@
 #if Coder
     import Byte
+    import Cardinal
     import Coder
     import Cursor
     import RFC_9110
@@ -54,9 +55,9 @@
             #expect(try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input) == result)
         }
 
-        @Test(arguments: [0, -1, Int.min])
-        func `a chunk size that is not positive cannot be built`(_ value: Int) {
-            #expect(IETF.RFC.`9112`.Transfer.Coding.Chunked.Size(value) == nil)
+        @Test
+        func `a chunk size of zero cannot be built`() {
+            #expect(IETF.RFC.`9112`.Transfer.Coding.Chunked.Size(Cardinal.zero) == nil)
         }
 
         @Test

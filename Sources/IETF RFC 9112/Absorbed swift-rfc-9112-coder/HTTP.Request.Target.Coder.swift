@@ -25,9 +25,7 @@
 
         public typealias Output = IETF.RFC.`9112`.Request.Target
 
-        public typealias Failure = IETF.RFC.`9112`.Request.Target.Failure
-
-        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+        public borrowing func parse(_ input: inout Input) throws(IETF.RFC.`9112`.Request.Target.Failure) -> Output {
             let token = Scanning.take(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
@@ -35,7 +33,7 @@
             return try IETF.RFC.`9112`.Request.Target(Scanning.text(token), method: method)
         }
 
-        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(IETF.RFC.`9112`.Request.Target.Failure) {
             buffer.append(contentsOf: Scanning.bytes(output.text))
         }
     }

@@ -56,7 +56,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            buffer.append(contentsOf: Scanning.bytes(output.name.rawValue))
+            buffer.append(contentsOf: Scanning.bytes(output.name.description))
             buffer.append(Byte(bitPattern: 0x3A))
             buffer.append(Scanning.space)
             buffer.append(contentsOf: Scanning.bytes(output.value.description))

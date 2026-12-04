@@ -54,7 +54,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            buffer.append(contentsOf: Scanning.bytes(output.method.rawValue))
+            buffer.append(contentsOf: Scanning.bytes(output.method.description))
             buffer.append(Scanning.space)
 
             do throws(IETF.RFC.`9112`.Request.Target.Failure) {

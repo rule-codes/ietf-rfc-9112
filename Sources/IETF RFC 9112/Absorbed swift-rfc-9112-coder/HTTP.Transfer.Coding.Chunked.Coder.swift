@@ -1,5 +1,6 @@
 #if Coder
     public import Byte
+    import Cardinal
     public import Coder
     public import Cursor
     import Parser
@@ -79,7 +80,7 @@
             var chunk = 0
 
             while offset < output.data.endIndex {
-                let end = min(offset + size.rawValue, output.data.endIndex)
+                let end = min(offset + Int(clamping: size.count), output.data.endIndex)
                 let slice = output.data[offset..<end]
 
                 buffer.append(contentsOf: Scanning.bytes(String(slice.count, radix: 16)))
@@ -101,7 +102,7 @@
 
             for trailer in output.trailers {
                 buffer.append(
-                    contentsOf: Scanning.bytes("\(trailer.name.rawValue): \(trailer.value.description)")
+                    contentsOf: Scanning.bytes("\(trailer.name.description): \(trailer.value.description)")
                 )
                 buffer.append(contentsOf: Scanning.crlf)
             }
@@ -119,10 +120,14 @@
         private static func trailer(_ line: String) -> IETF.RFC.`9110`.Field? {
             let parts = line.split(separator: ":", maxSplits: 1)
             guard parts.count == 2 else { return nil }
-            return try? IETF.RFC.`9110`.Field(
-                name: Scanning.trimmed(String(parts[0])),
-                value: Scanning.trimmed(String(parts[1]))
-            )
+            do throws(IETF.RFC.`9110`.Field.Error) {
+                return try IETF.RFC.`9110`.Field(
+                    name: Scanning.trimmed(String(parts[0])),
+                    value: Scanning.trimmed(String(parts[1]))
+                )
+            } catch {
+                return nil
+            }
         }
     }
 

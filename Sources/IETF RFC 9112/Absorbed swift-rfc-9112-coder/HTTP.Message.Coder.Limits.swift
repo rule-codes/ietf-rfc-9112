@@ -1,15 +1,17 @@
 #if Coder
+    public import Cardinal
+
     extension IETF.RFC.`9112`.Message.Coder {
 
         public struct Limits: Equatable, Hashable {
 
-            public var startLine: Int
+            public var startLine: Cardinal
 
-            public var fieldSection: Int
+            public var fieldSection: Cardinal
 
-            public var body: Int
+            public var body: Cardinal
 
-            public init(startLine: Int, fieldSection: Int, body: Int) {
+            public init(startLine: Cardinal, fieldSection: Cardinal, body: Cardinal) {
                 self.startLine = startLine
                 self.fieldSection = fieldSection
                 self.body = body
@@ -19,13 +21,13 @@
 
     extension IETF.RFC.`9112`.Message.Coder.Limits {
 
-        public var headSection: Int { startLine + fieldSection }
+        public var headSection: Cardinal { startLine + fieldSection }
 
         public static var `default`: Self {
             Self(
                 startLine: 8_000,
-                fieldSection: 64 * 1_024,
-                body: 16 * 1_024 * 1_024
+                fieldSection: 65_536,
+                body: 16_777_216
             )
         }
     }

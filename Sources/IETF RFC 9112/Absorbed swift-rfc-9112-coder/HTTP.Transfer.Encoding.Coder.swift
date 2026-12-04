@@ -31,7 +31,7 @@
                 throw .malformed
             }
 
-            let codings = tokens.map { Output(codingName: $0.rawValue.lowercased()) }
+            let codings = tokens.map { Output(codingName: $0.description.lowercased()) }
             guard let first = codings.first else { throw .empty }
             return codings.count == 1 ? first : .list(codings)
         }

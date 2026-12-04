@@ -39,8 +39,7 @@
         }
 
         public mutating func receive(_ bytes: [Byte]) throws(Error) {
-            let phase: IETF.RFC.`9112`.Message.Coder.Phase
-            if case .body = client.state { phase = .body } else { phase = .head }
+            let phase: IETF.RFC.`9112`.Message.Coder.Phase = if case .body = client.state { .body } else { .head }
 
             do throws(IETF.RFC.`9112`.Message.Coder.Error) {
                 try messages.append(bytes, accumulating: phase)
@@ -122,7 +121,9 @@
             guard chunk.isEmpty else { return .body(chunk) }
             guard closed else { return nil }
 
-            try? client.apply(.close)
+            do throws(IETF.RFC.`9112`.Connection.Client.Error) {
+                try client.apply(.close)
+            } catch {}
             return .end(IETF.RFC.`9110`.Message.Trailers())
         }
     }

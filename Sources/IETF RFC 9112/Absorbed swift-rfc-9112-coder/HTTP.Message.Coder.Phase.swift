@@ -1,4 +1,6 @@
 #if Coder
+    import Cardinal
+
     extension IETF.RFC.`9112`.Message.Coder {
 
         public enum Phase: Equatable, Hashable {
@@ -11,14 +13,14 @@
 
     extension IETF.RFC.`9112`.Message.Coder.Phase {
 
-        func budget(under limits: IETF.RFC.`9112`.Message.Coder.Limits) -> Int {
+        func budget(under limits: IETF.RFC.`9112`.Message.Coder.Limits) -> Cardinal {
             switch self {
             case .head: limits.headSection
             case .body: limits.body
             }
         }
 
-        func overrun(of budget: Int) -> IETF.RFC.`9112`.Message.Coder.Error {
+        func overrun(of budget: Cardinal) -> IETF.RFC.`9112`.Message.Coder.Error {
             switch self {
             case .head: .headSectionTooLong(limit: budget)
             case .body: .bodyTooLong(limit: budget)

@@ -1,5 +1,6 @@
 #if Coder
     public import Byte
+    import Cardinal
     import Cursor
     public import RFC_9110
 
@@ -33,7 +34,7 @@
             accumulating phase: Phase
         ) throws(Error) {
             let budget = phase.budget(under: limits)
-            guard buffer.count + bytes.count <= budget else {
+            guard buffer.count + bytes.count <= Int(clamping: budget) else {
                 throw phase.overrun(of: budget)
             }
             buffer.append(contentsOf: bytes)
@@ -124,19 +125,19 @@
                 index += 1
             }
 
-            guard buffer.count <= limits.headSection else {
+            guard buffer.count <= Int(clamping: limits.headSection) else {
                 throw .headSectionTooLong(limit: limits.headSection)
             }
             return nil
         }
 
         private borrowing func measure(_ length: Int, first: Bool) throws(Error) {
-            guard first, length > limits.startLine else { return }
+            guard first, length > Int(clamping: limits.startLine) else { return }
             throw .headSectionTooLong(limit: limits.startLine)
         }
 
         private borrowing func within(_ octets: Int) throws(Error) -> Int {
-            guard octets <= limits.headSection else {
+            guard octets <= Int(clamping: limits.headSection) else {
                 throw .headSectionTooLong(limit: limits.headSection)
             }
             return octets
@@ -154,9 +155,10 @@
 
             case .length(let expected):
                 guard expected <= limits.body else { throw .bodyTooLong(limit: limits.body) }
-                guard buffer.count >= expected else { return nil }
-                let content = Array(buffer[..<expected])
-                buffer.removeFirst(expected)
+                let count = Int(clamping: expected)
+                guard buffer.count >= count else { return nil }
+                let content = Array(buffer[..<count])
+                buffer.removeFirst(count)
                 return IETF.RFC.`9112`.Message.Body(content: content)
 
             case .chunked:
@@ -171,7 +173,7 @@
                     }
                 }
 
-                guard result.data.count <= limits.body else {
+                guard result.data.count <= Int(clamping: limits.body) else {
                     throw .bodyTooLong(limit: limits.body)
                 }
 

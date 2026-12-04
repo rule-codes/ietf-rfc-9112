@@ -1,13 +1,15 @@
 #if Coder
+    public import Cardinal
+
     extension IETF.RFC.`9112`.Message.Coder {
 
         public enum Error: Swift::Error, Equatable {
 
             case bareCarriageReturn
 
-            case headSectionTooLong(limit: Int)
+            case headSectionTooLong(limit: Cardinal)
 
-            case bodyTooLong(limit: Int)
+            case bodyTooLong(limit: Cardinal)
 
             case request(IETF.RFC.`9112`.Request.Head.Error)
 
