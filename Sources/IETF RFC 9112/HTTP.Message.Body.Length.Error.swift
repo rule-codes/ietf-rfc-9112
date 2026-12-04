@@ -1,0 +1,17 @@
+public import RFC_9110
+
+extension IETF.RFC.`9112`.Message.Body.Length {
+
+    public enum Error: Swift::Error, Equatable {
+
+        case transferEncodingWithContentLength
+
+        case transferEncodingWithIncompatibleStatus(IETF.RFC.`9110`.Status)
+
+        case chunkedNotFinal
+
+        case chunkedAppliedMultipleTimes
+
+        case transferEncodingWithoutChunked
+    }
+}

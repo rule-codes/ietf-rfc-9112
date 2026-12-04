@@ -1,0 +1,17 @@
+#if Coder
+    extension IETF.RFC.`9112`.Request.Target {
+
+        public enum Failure: Swift::Error, Equatable {
+
+            case empty
+
+            case absolute
+
+            case authority
+
+            case path
+
+            case query
+        }
+    }
+#endif

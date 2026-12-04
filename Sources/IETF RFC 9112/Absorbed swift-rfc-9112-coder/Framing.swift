@@ -3,16 +3,9 @@
     import Cursor
     import RFC_9110
 
-    enum Framing {
+    enum Framing {}
 
-        enum Error: Swift::Error, Equatable {
-
-            case transferEncoding(String)
-
-            case contentLength(String)
-
-            case conflictingContentLength([String])
-        }
+    extension Framing {
 
         static func transferEncoding(
             in headers: IETF.RFC.`9110`.Message.Headers

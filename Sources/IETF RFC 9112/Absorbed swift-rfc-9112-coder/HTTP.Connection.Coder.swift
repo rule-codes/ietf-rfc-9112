@@ -10,43 +10,39 @@
 
         public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
-            public typealias Output = IETF.RFC.`9112`.Connection
-
-            public typealias Failure = IETF.RFC.`9112`.Connection.Error
-
             public init() {}
-
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let tokens: [IETF.RFC.`9110`.Token]
-                do {
-                    tokens = try IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Token.Coder<Input, Buffer>())
-                        .parse(&input)
-                } catch {
-                    throw .malformed
-                }
-
-                guard !tokens.isEmpty else { throw .empty }
-                return Output(options: Set(tokens.map { $0.rawValue.lowercased() }))
-            }
-
-            public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-                let tokens = output.options.sorted().map { IETF.RFC.`9110`.Token(unchecked: $0) }
-                do {
-                    try IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Token.Coder<Input, Buffer>())
-                        .serialize(tokens, into: &buffer)
-                } catch {
-                    throw .malformed
-                }
-            }
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
+    }
 
-        public enum Error: Swift::Error, Equatable {
+    extension IETF.RFC.`9112`.Connection.Coder {
 
-            case empty
+        public typealias Output = IETF.RFC.`9112`.Connection
 
-            case malformed
+        public typealias Failure = IETF.RFC.`9112`.Connection.Error
+
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let tokens: [IETF.RFC.`9110`.Token]
+            do {
+                tokens = try IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Token.Coder<Input, Buffer>())
+                    .parse(&input)
+            } catch {
+                throw .malformed
+            }
+
+            guard !tokens.isEmpty else { throw .empty }
+            return Output(options: Set(tokens.map { $0.rawValue.lowercased() }))
+        }
+
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            let tokens = output.options.sorted().map { IETF.RFC.`9110`.Token(unchecked: $0) }
+            do {
+                try IETF.RFC.`9110`.Field.Value.List(IETF.RFC.`9110`.Token.Coder<Input, Buffer>())
+                    .serialize(tokens, into: &buffer)
+            } catch {
+                throw .malformed
+            }
         }
     }
 #endif

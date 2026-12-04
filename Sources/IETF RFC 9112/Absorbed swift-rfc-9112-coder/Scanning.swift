@@ -2,7 +2,9 @@
     import Byte
     import Cursor
 
-    enum Scanning {
+    enum Scanning {}
+
+    extension Scanning {
 
         static let crlf: [Byte] = [Byte(bitPattern: 0x0D), Byte(bitPattern: 0x0A)]
 

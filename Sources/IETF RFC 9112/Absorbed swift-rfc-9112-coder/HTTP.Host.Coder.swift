@@ -14,45 +14,31 @@
             Buffer: RangeReplaceableCollection<Byte>
         >: Coding {
 
-            public typealias Output = IETF.RFC.`9112`.Host
-
-            public typealias Failure = IETF.RFC.`9112`.Host.Failure
-
             public init() {}
-
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9112`.Host {
-                let token = Scanning.take(&input) { byte in
-                    byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
-                }
-
-                return try IETF.RFC.`9112`.Host(text: Scanning.trimmed(Scanning.text(token)))
-            }
-
-            public borrowing func serialize(
-                _ output: IETF.RFC.`9112`.Host,
-                into buffer: inout Buffer
-            ) throws(Failure) {
-                buffer.append(contentsOf: Scanning.bytes(output.description))
-            }
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
+    }
 
-        public enum Failure: Swift::Error, Equatable {
+    extension IETF.RFC.`9112`.Host.Coder {
 
-            case empty
+        public typealias Output = IETF.RFC.`9112`.Host
 
-            case whitespace(String)
+        public typealias Failure = IETF.RFC.`9112`.Host.Failure
 
-            case unclosedBracket(String)
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9112`.Host {
+            let token = Scanning.take(&input) { byte in
+                byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
+            }
 
-            case invalidPort(String)
+            return try IETF.RFC.`9112`.Host(text: Scanning.trimmed(Scanning.text(token)))
+        }
 
-            case missing
-
-            case duplicated(count: Int)
-
-            case mismatch(IETF.RFC.`9112`.Host, authority: IETF.RFC.`9112`.Host?)
+        public borrowing func serialize(
+            _ output: IETF.RFC.`9112`.Host,
+            into buffer: inout Buffer
+        ) throws(Failure) {
+            buffer.append(contentsOf: Scanning.bytes(output.description))
         }
     }
 

@@ -28,27 +28,6 @@
 
     extension IETF.RFC.`9112`.Connection.Client.Coder {
 
-        public enum Event: Equatable {
-
-            case head(IETF.RFC.`9112`.Response.Head)
-
-            case body([Byte])
-
-            case end(IETF.RFC.`9110`.Message.Trailers)
-
-            case tunnel
-        }
-
-        public enum Error: Swift::Error, Equatable {
-
-            case message(IETF.RFC.`9112`.Message.Coder.Error)
-
-            case connection(IETF.RFC.`9112`.Connection.Client.Error)
-        }
-    }
-
-    extension IETF.RFC.`9112`.Connection.Client.Coder {
-
         public var unconsumed: Int { messages.unconsumed }
 
         public var outstanding: Int { client.outstanding }

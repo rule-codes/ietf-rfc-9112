@@ -11,42 +11,32 @@
 
         public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
-            public typealias Output = IETF.RFC.`9112`.Request.Target
-
-            public typealias Failure = IETF.RFC.`9112`.Request.Target.Failure
-
             public let method: IETF.RFC.`9110`.Method
 
             public init(method: IETF.RFC.`9110`.Method = .get) {
                 self.method = method
             }
-
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let token = Scanning.take(&input) { byte in
-                    byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
-                }
-                guard !token.isEmpty else { throw .empty }
-                return try IETF.RFC.`9112`.Request.Target(Scanning.text(token), method: method)
-            }
-
-            public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-                buffer.append(contentsOf: Scanning.bytes(output.text))
-            }
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
+    }
 
-        public enum Failure: Swift::Error, Equatable {
+    extension IETF.RFC.`9112`.Request.Target.Coder {
 
-            case empty
+        public typealias Output = IETF.RFC.`9112`.Request.Target
 
-            case absolute
+        public typealias Failure = IETF.RFC.`9112`.Request.Target.Failure
 
-            case authority
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let token = Scanning.take(&input) { byte in
+                byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
+            }
+            guard !token.isEmpty else { throw .empty }
+            return try IETF.RFC.`9112`.Request.Target(Scanning.text(token), method: method)
+        }
 
-            case path
-
-            case query
+        public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            buffer.append(contentsOf: Scanning.bytes(output.text))
         }
     }
 

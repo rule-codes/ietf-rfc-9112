@@ -10,36 +10,30 @@
 
         public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
-            public typealias Output = IETF.RFC.`9110`.Version
-
-            public typealias Failure = IETF.RFC.`9112`.Version.Error
-
             public init() {}
-
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9110`.Version {
-                let token = Scanning.take(&input) { byte in
-                    byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
-                }
-                return try IETF.RFC.`9112`.Version.number(Scanning.text(token))
-            }
-
-            public borrowing func serialize(
-                _ output: IETF.RFC.`9110`.Version,
-                into buffer: inout Buffer
-            ) throws(Failure) {
-                buffer.append(contentsOf: Scanning.bytes("HTTP/\(output.major).\(output.minor)"))
-            }
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
+    }
 
-        public enum Error: Swift::Error, Equatable {
+    extension IETF.RFC.`9112`.Version.Coder {
 
-            case format(String)
+        public typealias Output = IETF.RFC.`9110`.Version
 
-            case name(String)
+        public typealias Failure = IETF.RFC.`9112`.Version.Error
 
-            case number(String)
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9110`.Version {
+            let token = Scanning.take(&input) { byte in
+                byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
+            }
+            return try IETF.RFC.`9112`.Version.number(Scanning.text(token))
+        }
+
+        public borrowing func serialize(
+            _ output: IETF.RFC.`9110`.Version,
+            into buffer: inout Buffer
+        ) throws(Failure) {
+            buffer.append(contentsOf: Scanning.bytes("HTTP/\(output.major).\(output.minor)"))
         }
     }
 

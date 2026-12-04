@@ -16,16 +16,6 @@ extension IETF.RFC.`9112`.Message.Body {
     }
 }
 
-extension IETF.RFC.`9112`.Message.Body.Length {
-
-    public enum Context: Equatable, Hashable {
-
-        case request
-
-        case response(status: IETF.RFC.`9110`.Status, to: IETF.RFC.`9110`.Method)
-    }
-}
-
 extension IETF.RFC.`9112`.Message.Body.Length.Context {
 
     public var isRequest: Bool {
@@ -33,22 +23,6 @@ extension IETF.RFC.`9112`.Message.Body.Length.Context {
         case .request: true
         case .response: false
         }
-    }
-}
-
-extension IETF.RFC.`9112`.Message.Body.Length {
-
-    public enum Error: Swift::Error, Equatable {
-
-        case transferEncodingWithContentLength
-
-        case transferEncodingWithIncompatibleStatus(IETF.RFC.`9110`.Status)
-
-        case chunkedNotFinal
-
-        case chunkedAppliedMultipleTimes
-
-        case transferEncodingWithoutChunked
     }
 }
 

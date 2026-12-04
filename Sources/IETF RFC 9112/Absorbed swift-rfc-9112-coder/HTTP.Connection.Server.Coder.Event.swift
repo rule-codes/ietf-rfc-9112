@@ -1,0 +1,16 @@
+#if Coder
+    public import Byte
+    public import RFC_9110
+
+    extension IETF.RFC.`9112`.Connection.Server.Coder {
+
+        public enum Event: Equatable {
+
+            case head(IETF.RFC.`9112`.Request.Head)
+
+            case body([Byte])
+
+            case end(IETF.RFC.`9110`.Message.Trailers)
+        }
+    }
+#endif

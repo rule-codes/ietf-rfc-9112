@@ -1,0 +1,15 @@
+#if Coder
+    extension IETF.RFC.`9112`.Response.Line {
+
+        public enum Error: Swift::Error, Equatable {
+
+            case version(IETF.RFC.`9112`.Version.Error)
+
+            case expectedSpace
+
+            case status(String)
+
+            case statusOutOfRange(Int)
+        }
+    }
+#endif

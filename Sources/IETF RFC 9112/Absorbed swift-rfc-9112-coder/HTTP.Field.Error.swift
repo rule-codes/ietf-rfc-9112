@@ -1,0 +1,21 @@
+#if Coder
+    public import RFC_9110
+
+    extension IETF.RFC.`9112`.Field {
+
+        public enum Error: Swift::Error, Equatable {
+
+            case missingColon
+
+            case emptyName
+
+            case whitespaceBeforeColon
+
+            case name(IETF.RFC.`9110`.Field.Name.Error)
+
+            case value(String)
+
+            case obsoleteLineFolding
+        }
+    }
+#endif
