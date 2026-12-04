@@ -4,7 +4,6 @@
     public import Cursor
     import Parser
     import RFC_9110
-    import RFC_9110
     import Serializer
 
     extension IETF.RFC.`9112`.Transfer.Encoding {
