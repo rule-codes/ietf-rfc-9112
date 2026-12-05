@@ -3,7 +3,7 @@
     import Cardinal
     import Coder
     import Cursor
-    import RFC_9110
+    import IETF_RFC_9110
     import IETF_RFC_9112
     import Testing
 

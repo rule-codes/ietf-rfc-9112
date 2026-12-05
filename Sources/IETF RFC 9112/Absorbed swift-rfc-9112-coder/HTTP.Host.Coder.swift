@@ -3,8 +3,8 @@
     public import Coder
     public import Cursor
     import Parser
-    import RFC_3986
-    import RFC_9110
+    import IETF_RFC_3986
+    import IETF_RFC_9110
     import Serializer
 
     extension IETF.RFC.`9112`.Host {

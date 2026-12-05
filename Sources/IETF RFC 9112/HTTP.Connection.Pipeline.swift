@@ -1,5 +1,5 @@
-public import RFC_5322
-public import RFC_9110
+public import IETF_RFC_5322
+public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Connection {
 
@@ -36,7 +36,7 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
 
     public mutating func append<Content>(
         _ request: IETF.RFC.`9112`.Message.Request<Content>,
-        at moment: IETF.RFC.`9110`.Date
+        at moment: IETF.RFC.`5322`.DateTime
     ) -> Bool {
         if !allowsPipelining, !pending.isEmpty { return false }
         if waits { return false }
@@ -57,12 +57,12 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
 
 extension IETF.RFC.`9112`.Connection.Pipeline {
 
-    public func age(at moment: IETF.RFC.`9110`.Date) -> Duration? {
+    public func age(at moment: IETF.RFC.`5322`.DateTime) -> Duration? {
         guard let oldest = pending.first else { return nil }
         return .seconds(moment.secondsSinceEpoch - oldest.moment.secondsSinceEpoch)
     }
 
-    public func hasTimedOut(at moment: IETF.RFC.`9110`.Date, after timeout: Duration) -> Bool {
+    public func hasTimedOut(at moment: IETF.RFC.`5322`.DateTime, after timeout: Duration) -> Bool {
         guard let age = age(at: moment) else { return false }
         return age > timeout
     }

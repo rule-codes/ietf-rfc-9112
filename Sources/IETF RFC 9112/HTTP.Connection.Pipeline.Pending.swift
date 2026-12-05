@@ -1,5 +1,5 @@
-public import RFC_5322
-public import RFC_9110
+public import IETF_RFC_5322
+public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Connection.Pipeline {
 
@@ -7,9 +7,9 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
 
         public let method: IETF.RFC.`9110`.Method
 
-        public let moment: IETF.RFC.`9110`.Date
+        public let moment: IETF.RFC.`5322`.DateTime
 
-        public init(method: IETF.RFC.`9110`.Method, moment: IETF.RFC.`9110`.Date) {
+        public init(method: IETF.RFC.`9110`.Method, moment: IETF.RFC.`5322`.DateTime) {
             self.method = method
             self.moment = moment
         }

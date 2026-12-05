@@ -2,7 +2,7 @@
     import Byte
     import Cardinal
     import Cursor
-    import RFC_9110
+    import IETF_RFC_9110
 
     enum Framing {}
 
