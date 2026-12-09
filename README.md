@@ -1,6 +1,6 @@
 # ietf-rfc-9112
 
-Use this package when you read or write HTTP/1.1 messages on a byte stream and need RFC 9112 framing: request and status lines, field lines, chunked bodies, body length and connection reuse. To drive one connection, start from `IETF.RFC.`9112`.Connection.Client.Coder` or `IETF.RFC.`9112`.Connection.Server.Coder`, which turn received bytes into head, body and end events. For framing without connection state, start from `IETF.RFC.`9112`.Message.Coder`. To decide only how long a body is, start from `IETF.RFC.`9112`.Message.Body.Length`. Methods, status codes, fields and other version-independent semantics come from swift-rfc-9110, and caching from swift-rfc-9111.
+Use this package when you read or write HTTP/1.1 messages on a byte stream and need RFC 9112 framing: request and status lines, field lines, chunked bodies, body length and connection reuse. To drive one connection, start from `IETF.RFC.`9112`.Connection.Client.Coder` or `IETF.RFC.`9112`.Connection.Server.Coder`, which turn received bytes into head, body and end events. For framing without connection state, start from `IETF.RFC.`9112`.Message.Coder`. To decide only how long a body is, start from `IETF.RFC.`9112`.Message.Body.Length`. Methods, status codes, fields and other version-independent semantics come from ietf-rfc-9110, and caching from ietf-rfc-9111.
 
 ## Laws
 
