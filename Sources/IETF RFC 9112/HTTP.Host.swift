@@ -3,7 +3,7 @@ public import IETF_RFC_3986
 
 extension IETF.RFC.`9112` {
 
-    public struct Host {
+    @frozen public struct Host {
 
         public let name: String
 

@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Message.Body.Length {
 
-    public enum Error: Swift::Error, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case transferEncodingWithContentLength
 

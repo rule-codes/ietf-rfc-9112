@@ -1,3 +1,3 @@
 extension IETF.RFC.`9112` {
-    public enum Request {}
+    @frozen public enum Request {}
 }

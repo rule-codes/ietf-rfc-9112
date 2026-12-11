@@ -2,7 +2,7 @@ public import IETF_RFC_3986
 public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Request {
-    public enum Target: Equatable, Hashable {
+    @frozen public enum Target: Equatable, Hashable {
         case origin(path: IETF.RFC.`3986`.URI.Path, query: IETF.RFC.`3986`.URI.Query?)
         case absolute(IETF.RFC.`3986`.URI)
         case authority(IETF.RFC.`3986`.URI.Authority)

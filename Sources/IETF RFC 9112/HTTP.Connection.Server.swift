@@ -1,6 +1,6 @@
 extension IETF.RFC.`9112`.Connection {
 
-    public struct Server: Equatable {
+    @frozen public struct Server: Equatable {
 
         public private(set) var state: State
 

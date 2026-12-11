@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112` {
 
-    public struct Connection: Equatable, Hashable {
+    @frozen public struct Connection: Equatable, Hashable {
 
         public let options: Set<String>
 

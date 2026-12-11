@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Connection {
 
-    public struct Client: Equatable {
+    @frozen public struct Client: Equatable {
 
         public private(set) var state: State
 

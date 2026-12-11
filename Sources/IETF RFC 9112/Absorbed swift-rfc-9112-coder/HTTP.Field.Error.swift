@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9112`.Field {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
 
             case missingColon
 

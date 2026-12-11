@@ -9,6 +9,7 @@
 
     extension IETF.RFC.`9112`.Host {
 
+        @frozen
         public struct Coder<
             Input: Cursor.`Protocol`<Byte, Never>,
             Buffer: RangeReplaceableCollection<Byte>

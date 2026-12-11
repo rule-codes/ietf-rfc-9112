@@ -6,7 +6,7 @@
 
     extension IETF.RFC.`9112`.Message {
 
-        public struct Coder: ~Copyable {
+        @frozen public struct Coder: ~Copyable {
 
             private var buffer: [Byte]
 

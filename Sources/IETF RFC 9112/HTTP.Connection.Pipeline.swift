@@ -3,7 +3,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Connection {
 
-    public struct Pipeline: Equatable {
+    @frozen public struct Pipeline: Equatable {
 
         public private(set) var pending: [Pending]
 

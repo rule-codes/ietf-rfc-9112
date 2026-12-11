@@ -3,7 +3,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Message {
 
-    public struct Body: Equatable {
+    @frozen public struct Body: Equatable {
 
         public let content: [Byte]
 

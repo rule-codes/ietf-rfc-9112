@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
 
-        public struct Size: Equatable, Hashable, Sendable {
+        @frozen public struct Size: Equatable, Hashable, Sendable {
 
             public let count: Cardinal
 

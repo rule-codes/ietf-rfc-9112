@@ -4,7 +4,7 @@
 
     extension IETF.RFC.`9112`.Connection.Server.Coder {
 
-        public enum Event: Equatable {
+        @frozen public enum Event: Equatable {
 
             case head(IETF.RFC.`9112`.Request.Head)
 

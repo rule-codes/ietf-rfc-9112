@@ -4,7 +4,7 @@
 
     extension IETF.RFC.`9112`.Connection.Server {
 
-        public struct Coder: ~Copyable {
+        @frozen public struct Coder: ~Copyable {
 
             private var messages: IETF.RFC.`9112`.Message.Coder
 

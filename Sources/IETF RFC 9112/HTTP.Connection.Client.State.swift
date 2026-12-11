@@ -1,6 +1,6 @@
 extension IETF.RFC.`9112`.Connection.Client {
 
-    public enum State: Equatable {
+    @frozen public enum State: Equatable {
 
         case head
 

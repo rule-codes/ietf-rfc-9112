@@ -1,7 +1,7 @@
 #if Coder
     extension IETF.RFC.`9112`.Response.Head {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
 
             case line(IETF.RFC.`9112`.Response.Line.Error)
 

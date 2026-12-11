@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Response {
 
-    public struct Head: Equatable {
+    @frozen public struct Head: Equatable {
 
         public let line: IETF.RFC.`9112`.Response.Line
 

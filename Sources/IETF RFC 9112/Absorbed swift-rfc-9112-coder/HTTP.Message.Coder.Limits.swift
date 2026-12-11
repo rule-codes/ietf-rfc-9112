@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9112`.Message.Coder {
 
-        public struct Limits: Equatable, Hashable {
+        @frozen public struct Limits: Equatable, Hashable {
 
             public var startLine: Cardinal
 

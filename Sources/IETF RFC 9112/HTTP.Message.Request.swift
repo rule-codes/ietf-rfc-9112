@@ -1,7 +1,7 @@
 public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Message {
-    public struct Request<Content> {
+    @frozen public struct Request<Content> {
         public var version: IETF.RFC.`9110`.Version
         public var method: IETF.RFC.`9110`.Method
         public var target: IETF.RFC.`9112`.Request.Target

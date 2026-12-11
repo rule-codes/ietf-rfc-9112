@@ -1,6 +1,6 @@
 extension IETF.RFC.`9112`.Field.ObsFold {
 
-    public enum Policy: Equatable, Hashable {
+    @frozen public enum Policy: Equatable, Hashable {
 
         case reject
 

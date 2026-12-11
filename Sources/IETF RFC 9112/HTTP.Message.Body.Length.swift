@@ -3,7 +3,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Message.Body {
 
-    public enum Length: Equatable, Hashable {
+    @frozen public enum Length: Equatable, Hashable {
 
         case none
 

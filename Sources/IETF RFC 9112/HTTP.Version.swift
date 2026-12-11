@@ -1,7 +1,7 @@
 public import IETF_RFC_9110
 
 extension IETF.RFC.`9112` {
-    public enum Version {}
+    @frozen public enum Version {}
 }
 
 extension IETF.RFC.`9112`.Version {

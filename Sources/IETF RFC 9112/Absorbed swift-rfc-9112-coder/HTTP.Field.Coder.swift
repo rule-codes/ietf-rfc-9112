@@ -8,7 +8,7 @@
 
     extension IETF.RFC.`9112`.Field {
 
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let policy: IETF.RFC.`9112`.Field.ObsFold.Policy
 

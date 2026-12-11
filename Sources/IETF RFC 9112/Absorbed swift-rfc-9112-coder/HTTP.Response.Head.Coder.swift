@@ -9,7 +9,7 @@
 
     extension IETF.RFC.`9112`.Response.Head {
 
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let answering: IETF.RFC.`9110`.Method
 

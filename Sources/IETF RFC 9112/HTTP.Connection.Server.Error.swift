@@ -1,6 +1,6 @@
 extension IETF.RFC.`9112`.Connection.Server {
 
-    public enum Error: Swift::Error, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case closeDelimitedRequest
 

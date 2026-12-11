@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Connection {
 
-    public struct State: Equatable, Hashable {
+    @frozen public struct State: Equatable, Hashable {
 
         public private(set) var version: IETF.RFC.`9110`.Version
 

@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9112`.Message.Coder {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
 
             case bareCarriageReturn
 

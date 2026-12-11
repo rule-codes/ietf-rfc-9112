@@ -1,7 +1,7 @@
 public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Request {
-    public struct Line: Equatable {
+    @frozen public struct Line: Equatable {
         public let method: IETF.RFC.`9110`.Method
         public let target: IETF.RFC.`9112`.Request.Target
         public let version: IETF.RFC.`9110`.Version

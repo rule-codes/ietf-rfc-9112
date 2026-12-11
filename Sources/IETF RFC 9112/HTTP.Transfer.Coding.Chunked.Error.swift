@@ -1,6 +1,6 @@
 extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
 
-    public enum Error: Swift::Error, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case invalidFormat
 

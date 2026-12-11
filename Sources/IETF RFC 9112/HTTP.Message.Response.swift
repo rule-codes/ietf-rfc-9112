@@ -1,7 +1,7 @@
 public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Message {
-    public struct Response<Content> {
+    @frozen public struct Response<Content> {
         public var version: IETF.RFC.`9110`.Version
         public var status: IETF.RFC.`9110`.Status
         public var reason: IETF.RFC.`9110`.Status.Reason?

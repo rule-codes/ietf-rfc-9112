@@ -1,3 +1,3 @@
 extension IETF.RFC.`9112` {
-    public enum Transfer {}
+    @frozen public enum Transfer {}
 }

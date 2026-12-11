@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`9112`.Message.Coder {
 
-        public enum Phase: Equatable, Hashable {
+        @frozen public enum Phase: Equatable, Hashable {
 
             case head
 

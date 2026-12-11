@@ -1,7 +1,7 @@
 #if Coder
     extension IETF.RFC.`9112`.Host {
 
-        public enum Failure: Swift::Error, Equatable {
+        @frozen public enum Failure: Swift::Error, Equatable {
 
             case empty
 

@@ -1,7 +1,7 @@
 public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Response {
-    public struct Line: Equatable {
+    @frozen public struct Line: Equatable {
         public let version: IETF.RFC.`9110`.Version
         public let status: IETF.RFC.`9110`.Status
         public let reason: IETF.RFC.`9110`.Status.Reason?

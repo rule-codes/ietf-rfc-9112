@@ -3,7 +3,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
 
-    public struct Result: Equatable {
+    @frozen public struct Result: Equatable {
         public let data: [Byte]
         public let extensions: [[Extension]]
         public let trailers: [IETF.RFC.`9110`.Field]
