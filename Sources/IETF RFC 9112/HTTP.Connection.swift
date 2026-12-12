@@ -2,21 +2,25 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`9112` {
 
-    @frozen public struct Connection: Equatable, Hashable {
+    @frozen public struct Connection: Sendable, Equatable, Hashable {
 
         public let options: Set<String>
 
         public init(options: Set<String>) {
-            self.options = Set(options.map(IETF.RFC.`9112`.asciiLowercased))
+            if options.contains(where: IETF.RFC.`9112`.hasASCIIUppercase) {
+                self.options = Set(options.map(IETF.RFC.`9112`.asciiLowercased))
+            } else {
+                self.options = options
+            }
         }
     }
 }
 
 extension IETF.RFC.`9112`.Connection {
 
-    public static var close: Self { Self(options: ["close"]) }
+    public static let close = Self(options: ["close"])
 
-    public static var keepAlive: Self { Self(options: ["keep-alive"]) }
+    public static let keepAlive = Self(options: ["keep-alive"])
 
     public var hasClose: Bool {
         options.contains("close")

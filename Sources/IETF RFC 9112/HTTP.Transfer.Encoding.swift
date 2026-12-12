@@ -1,5 +1,5 @@
 extension IETF.RFC.`9112`.Transfer {
-    @frozen public struct Encoding: Equatable, Hashable {
+    @frozen public struct Encoding: Sendable, Equatable, Hashable {
 
         private let storage: Storage
 
@@ -15,25 +15,38 @@ extension IETF.RFC.`9112`.Transfer {
 
 extension IETF.RFC.`9112`.Transfer.Encoding {
 
-    public static var chunked: Self { Self(codingName: "chunked") }
+    public static let chunked = Self(codingName: "chunked")
 
-    public static var gzip: Self { Self(codingName: "gzip") }
+    public static let gzip = Self(codingName: "gzip")
 
-    public static var compress: Self { Self(codingName: "compress") }
+    public static let compress = Self(codingName: "compress")
 
-    public static var deflate: Self { Self(codingName: "deflate") }
+    public static let deflate = Self(codingName: "deflate")
 
     public static func list(_ encodings: [Self]) -> Self {
-        Self(storage: .list(encodings.flatMap(\.elements)))
+        guard encodings.contains(where: \.isList) else {
+            return Self(storage: .list(encodings))
+        }
+        var flattened: [Self] = []
+        for encoding in encodings {
+            switch encoding.storage {
+            case .single:
+                flattened.append(encoding)
+
+            case .list(let inner):
+                flattened.append(contentsOf: inner)
+            }
+        }
+        return Self(storage: .list(flattened))
     }
 
-    private var elements: [Self] {
+    private var isList: Bool {
         switch storage {
         case .single:
-            return [self]
+            return false
 
-        case .list(let encodings):
-            return encodings
+        case .list:
+            return true
         }
     }
 
@@ -97,6 +110,11 @@ extension IETF.RFC.`9112`.Transfer.Encoding: CustomStringConvertible {
 extension IETF.RFC.`9112` {
 
     static func asciiLowercased(_ token: String) -> String {
-        String(decoding: token.utf8.map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }, as: UTF8.self)
+        guard hasASCIIUppercase(token) else { return token }
+        return String(decoding: token.utf8.map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }, as: UTF8.self)
+    }
+
+    static func hasASCIIUppercase(_ token: String) -> Bool {
+        token.utf8.contains { (0x41...0x5A).contains($0) }
     }
 }
