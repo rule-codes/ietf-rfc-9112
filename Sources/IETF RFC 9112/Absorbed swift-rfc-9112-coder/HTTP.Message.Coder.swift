@@ -16,7 +16,7 @@
 
             public init(
                 limits: Limits = .default,
-                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .reject
+                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected
             ) {
                 self.buffer = []
                 self.limits = limits

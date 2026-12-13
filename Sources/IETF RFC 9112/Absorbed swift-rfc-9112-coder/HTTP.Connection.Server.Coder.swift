@@ -14,7 +14,7 @@
 
             public init(
                 limits: IETF.RFC.`9112`.Message.Coder.Limits = .default,
-                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .reject
+                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected
             ) {
                 self.messages = IETF.RFC.`9112`.Message.Coder(limits: limits, policy: policy)
                 self.server = IETF.RFC.`9112`.Connection.Server()

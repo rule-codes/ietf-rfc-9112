@@ -12,7 +12,7 @@
 
             public let policy: IETF.RFC.`9112`.Field.ObsFold.Policy
 
-            public init(policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .reject) {
+            public init(policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected) {
                 self.policy = policy
             }
         }
@@ -76,7 +76,7 @@
                 }
 
                 switch policy {
-                case .reject:
+                case .rejected:
                     input.seek(to: mark)
                     throw .obsoleteLineFolding
 

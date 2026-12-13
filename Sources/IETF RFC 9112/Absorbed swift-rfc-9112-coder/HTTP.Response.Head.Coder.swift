@@ -17,7 +17,7 @@
 
             public init(
                 answering: IETF.RFC.`9110`.Method = .get,
-                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .reject
+                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected
             ) {
                 self.answering = answering
                 self.policy = policy
