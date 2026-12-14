@@ -64,9 +64,9 @@
 
             buffer.append(Scanning.space)
             buffer.append(contentsOf: Scanning.bytes(String(output.status.code)))
+            buffer.append(Scanning.space)
 
             guard let reason = output.reason else { return }
-            buffer.append(Scanning.space)
             buffer.append(contentsOf: reason.bytes)
         }
     }

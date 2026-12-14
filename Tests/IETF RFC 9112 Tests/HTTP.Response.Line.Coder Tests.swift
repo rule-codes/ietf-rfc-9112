@@ -31,7 +31,7 @@
         }
 
         @Test
-        func `a status line without a reason round trips`() throws {
+        func `a status line without a reason keeps the space before its empty reason`() throws {
             var input = bytes("HTTP/1.1 204")[...]
             let line = try IETF.RFC.`9112`.Response.Line.coder.parse(&input)
 
@@ -39,7 +39,7 @@
 
             var buffer: [Byte] = []
             try IETF.RFC.`9112`.Response.Line.coder.serialize(line, into: &buffer)
-            #expect(text(buffer) == "HTTP/1.1 204")
+            #expect(text(buffer) == "HTTP/1.1 204 ")
         }
 
         @Test
