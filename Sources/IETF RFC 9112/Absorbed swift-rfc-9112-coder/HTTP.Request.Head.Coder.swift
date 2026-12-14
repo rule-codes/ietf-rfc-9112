@@ -52,29 +52,7 @@
                 guard Scanning.terminator(&input) else { throw .expectedTerminator }
             }
 
-            let headers = IETF.RFC.`9110`.Message.Headers(fields)
-
-            let transferEncoding: IETF.RFC.`9112`.Transfer.Encoding?
-            let contentLength: Cardinal?
-            do throws(Framing.Error) {
-                transferEncoding = try Framing.transferEncoding(in: headers)
-                contentLength = try Framing.contentLength(in: headers)
-            } catch {
-                throw Failure(error)
-            }
-
-            let length: IETF.RFC.`9112`.Message.Body.Length
-            do throws(IETF.RFC.`9112`.Message.Body.Length.Error) {
-                length = try IETF.RFC.`9112`.Message.Body.Length(
-                    .request,
-                    transferEncoding: transferEncoding,
-                    contentLength: contentLength
-                )
-            } catch {
-                throw .length(error)
-            }
-
-            return Output(line: line, headers: headers, length: length)
+            return try Output(line: line, framing: IETF.RFC.`9110`.Message.Headers(fields))
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
