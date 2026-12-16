@@ -50,9 +50,11 @@ extension IETF.RFC.`9112`.Connection.Client {
         case .head(let head, let connection):
             guard case .head = state else { throw .unexpectedHead }
             guard !expected.isEmpty else { throw .responseWithoutRequest }
+            let status = head.line.status
+            if status.isInformational && status.code != 101 { return }
             expected.removeFirst()
             closesAfterMessage = connection?.hasClose ?? false
-            state = head.length == .tunnel ? .tunnelled : .body(head.length)
+            state = head.length == .tunnel || status.code == 101 ? .tunnelled : .body(head.length)
 
         case .end:
             guard case .body = state else { throw .unexpectedEnd }

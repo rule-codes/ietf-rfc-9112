@@ -45,6 +45,7 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
+        .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/parser",
             branch: "main",
@@ -90,6 +91,7 @@ let package = Package(
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
+                .product(name: "Stream", package: "stream"),
             ]
         ),
         .testTarget(
@@ -102,6 +104,8 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
+                .product(name: "Stream", package: "stream"),
+                .product(name: "Stream Test Support", package: "stream"),
             ]
         ),
     ],

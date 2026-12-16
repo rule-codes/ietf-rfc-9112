@@ -92,6 +92,30 @@ struct `HTTP.Connection.Client Tests` {
     }
 
     @Test
+    func `an informational answer keeps its request outstanding`() throws {
+        var client = IETF.RFC.`9112`.Connection.Client()
+        client.expect(.post)
+
+        try client.apply(.head(.init(line: .init(status: .init(100))), connection: nil))
+        #expect(client.state == .head)
+        #expect(client.outstanding == 1)
+
+        try client.apply(.head(Self.head(.length(2)), connection: nil))
+        #expect(client.state == .body(.length(2)))
+        #expect(client.outstanding == 0)
+    }
+
+    @Test
+    func `a switch of protocols tunnels the connection`() throws {
+        var client = IETF.RFC.`9112`.Connection.Client()
+        client.expect(.get)
+
+        try client.apply(.head(.init(line: .init(status: .init(101))), connection: nil))
+        #expect(client.state == .tunnelled)
+        #expect(client.outstanding == 0)
+    }
+
+    @Test
     func `a close option finishes the connection after the message`() throws {
         var client = IETF.RFC.`9112`.Connection.Client()
         client.expect(.get)
