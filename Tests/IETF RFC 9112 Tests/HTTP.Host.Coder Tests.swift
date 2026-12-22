@@ -23,6 +23,17 @@
             #expect(host.port == IETF.RFC.`3986`.URI.Port(443))
         }
 
+        @Test(arguments: [
+            ("http://Example.com:8080/", "example.com"),
+            ("http://192.168.100.200:8080/", "192.168.100.200"),
+            ("http://[::1]:8080/", "[::1]"),
+        ])
+        func `the host of a URI keeps its text and port`(_ uri: String, _ name: String) throws {
+            let host = try #require(IETF.RFC.`9112`.Host(try IETF.RFC.`3986`.URI(uri)))
+            #expect(host.name == name)
+            #expect(host.port == IETF.RFC.`3986`.URI.Port(8080))
+        }
+
         @Test
         func `an unbracketed address is rejected`() {
             #expect(throws: IETF.RFC.`9112`.Host.Failure.unclosedBracket("[::1")) {

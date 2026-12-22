@@ -40,6 +40,10 @@ extension IETF.RFC.`9112`.Host {
 
     public init?(_ uri: IETF.RFC.`3986`.URI) {
         guard let host = uri.host else { return nil }
+        if let name = host.registeredNameValue {
+            self.init(name: name, port: uri.port)
+            return
+        }
         var codes: [ASCII.Code] = []
         IETF.RFC.`3986`.URI.Host.Text().serialize(host, into: &codes)
         self.init(name: String(decoding: codes.map(\.underlying), as: UTF8.self), port: uri.port)
