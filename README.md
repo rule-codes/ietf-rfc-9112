@@ -1,24 +1,134 @@
 # ietf-rfc-9112
 
-Use this package when you read or write HTTP/1.1 messages on a byte stream and need RFC 9112 framing: request and status lines, field lines, chunked bodies, body length and connection reuse. To read one connection from any `Stream.Reader`, give `Stream.Messages` an `IETF.RFC.`9112`.Connection.Client.Decoder` or an `IETF.RFC.`9112`.Connection.Server.Decoder`. Both conform to `Stream.Decoder` and turn the bytes into head, body and end events. For framing without connection state, start from `IETF.RFC.`9112`.Message.Coder`. To decide only how long a body is, start from `IETF.RFC.`9112`.Message.Body.Length`. Methods, status codes, fields and other version-independent semantics come from ietf-rfc-9110, and caching from ietf-rfc-9111.
+Use this package when you read or write HTTP/1.1 messages on a byte stream and need RFC 9112 framing: request and status lines, field lines, chunked bodies, body length and connection reuse.
 
-## Laws
+Class: standard.
 
-- `IETF.RFC.`9112`.Message.Body.Length` applies the RFC 9112 rules in this order. A response to HEAD has no body, whatever its fields say. A 1xx, 204 or 304 response has no body, and a Transfer-Encoding on it fails. A successful response to CONNECT is a tunnel. Transfer-Encoding together with Content-Length fails. Chunked applied more than once fails. Chunked as the final coding frames the body as chunked. Otherwise Content-Length gives a fixed length. With neither field, a request has no body and a response reads until the connection closes.
-- When chunked is present but not final, a request fails and a response reads until close. A request with a Transfer-Encoding that lacks chunked fails, and a response with one reads until close.
-- Content-Length may repeat, in several fields or as a comma list, only if every value is the same. Differing values fail with all of them reported.
-- Transfer coding names and connection options are lowercased on input, ASCII letters only. A Kelvin sign is not read as `k`, so it doesn't make `keep-alive`.
-- `IETF.RFC.`9112`.Connection.persists(over:)`: `close` ends persistence on any version. HTTP/1.1 and later persist by default. HTTP/1.0 persists only with `keep-alive`. In `IETF.RFC.`9112`.Connection.State` a close stays in effect until `IETF.RFC.`9112`.Connection.State.reset(version:)`.
-- `IETF.RFC.`9112`.Connection.Client` matches responses to the methods passed to `IETF.RFC.`9112`.Connection.Client.expect(_:)`, in order. A response with no expected method fails. After a response with a `close` option the connection is finished, and after a tunnel it can't carry more messages. A peer close finishes a body that reads until close.
-- `IETF.RFC.`9112`.Connection.Server` refuses a request whose body would read until close. After a request with a `close` option the connection is finished.
-- `IETF.RFC.`9112`.Connection.Pipeline` refuses a new request while a non-idempotent request is pending, and refuses a second pending request when pipelining is off.
-- `IETF.RFC.`9112`.Message.Coder` accepts lines ending in CRLF or a bare LF. A CR not followed by LF fails. By default the start line may be 8000 octets, the start line and fields together 8000 plus 64 KiB, and a body 16 MiB. Appending bytes that would exceed the limit of the current phase fails, and the bytes are not kept.
-- `IETF.RFC.`9112`.Message.Coder.body(_:)` returns nil while a fixed length or chunked body is incomplete, and always for a body that reads until close or a tunnel.
-- `IETF.RFC.`9112`.Connection.Client.Coder` delivers a body as one body event followed by end, or only end when it is empty. A body that reads until close is delivered as bytes arrive and ends only after `IETF.RFC.`9112`.Connection.Client.Coder.peerClosed()`. A successful CONNECT response is followed by a tunnel event.
-- `IETF.RFC.`9112`.Connection.Client.Decoder` answers the methods passed to `expect(_:)`, in order. A body comes as `.body` events as its bytes arrive, then `.end` with the trailers. A response to HEAD, a 204 and a 304 give `.head`, then `.end` at once. A 1xx other than 101 is a `.head` of its own, and its request stays outstanding; more than `Message.Limits.informational` of them to one request fail. A 101, and a 2xx to CONNECT, give `.head`, then `.tunnel`, and the decoder takes no more bytes: `Stream.Messages.surrender()` gives the rest.
-- `IETF.RFC.`9112`.Connection.Server.Decoder` skips empty lines before a request line. A request gives `.head`, its body pieces, then `.end`.
-- For both decoders, an end inside a head, a body with a length or a chunked body is the failure `Message.Error.cut`. A body until close ends when the reader ends. An end before the first byte of a message gives no message.
-- `IETF.RFC.`9112`.Message.Limits.default`: a start line of 8000 octets, a field section of 65 536 octets after the start line (its empty line included), a chunk line of 8192 octets, a trailer section of 65 536 octets (its empty line included) and 16 informational answers to one request. A body has no limit in the decoders.
-- Obsolete line folding in a field fails by default. With `IETF.RFC.`9112`.Field.ObsFold.Policy.space` the continuation is joined to the value with one space. Whitespace between a field name and its colon fails.
-- A status line needs a three digit code from 100 to 599. The reason phrase is optional.
-- An HTTP/1.1 request must have exactly one Host field. With an absolute target the Host must name the same host as the target. `IETF.RFC.`9112`.Host` keeps an IPv6 address in its brackets, and a port above 65535 fails.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-9112", branch: "main")`
+- `.product(name: "IETF RFC 9112", package: "ietf-rfc-9112")`
+
+## Products
+
+- `IETF RFC 9112` (library)
+
+## Traits
+
+- `Coder`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_9112
+
+- `IETF.RFC.9112` (enum)
+- `IETF.RFC.9112.Connection` (struct)
+- `IETF.RFC.9112.Connection.Client` (struct)
+- `IETF.RFC.9112.Connection.Client.Coder` (struct)
+- `IETF.RFC.9112.Connection.Client.Coder.Error` (enum)
+- `IETF.RFC.9112.Connection.Client.Coder.Event` (enum)
+- `IETF.RFC.9112.Connection.Client.Decoder` (struct)
+- `IETF.RFC.9112.Connection.Client.Decoder.Error` (enum)
+- `IETF.RFC.9112.Connection.Client.Decoder.Event` (enum)
+- `IETF.RFC.9112.Connection.Client.Error` (enum)
+- `IETF.RFC.9112.Connection.Client.Event` (enum)
+- `IETF.RFC.9112.Connection.Client.State` (enum)
+- `IETF.RFC.9112.Connection.Coder` (struct)
+- `IETF.RFC.9112.Connection.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Connection.Coder.Output` (typealias)
+- `IETF.RFC.9112.Connection.Error` (enum)
+- `IETF.RFC.9112.Connection.Pipeline` (struct)
+- `IETF.RFC.9112.Connection.Pipeline.Pending` (struct)
+- `IETF.RFC.9112.Connection.Server` (struct)
+- `IETF.RFC.9112.Connection.Server.Coder` (struct)
+- `IETF.RFC.9112.Connection.Server.Coder.Error` (enum)
+- `IETF.RFC.9112.Connection.Server.Coder.Event` (enum)
+- `IETF.RFC.9112.Connection.Server.Decoder` (struct)
+- `IETF.RFC.9112.Connection.Server.Decoder.Error` (enum)
+- `IETF.RFC.9112.Connection.Server.Decoder.Event` (enum)
+- `IETF.RFC.9112.Connection.Server.Error` (enum)
+- `IETF.RFC.9112.Connection.Server.Event` (enum)
+- `IETF.RFC.9112.Connection.Server.State` (enum)
+- `IETF.RFC.9112.Connection.State` (struct)
+- `IETF.RFC.9112.Field` (enum)
+- `IETF.RFC.9112.Field.Coder` (struct)
+- `IETF.RFC.9112.Field.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Field.Coder.Output` (typealias)
+- `IETF.RFC.9112.Field.Error` (enum)
+- `IETF.RFC.9112.Field.ObsFold` (enum)
+- `IETF.RFC.9112.Field.ObsFold.Policy` (enum)
+- `IETF.RFC.9112.Host` (struct)
+- `IETF.RFC.9112.Host.Coder` (struct)
+- `IETF.RFC.9112.Host.Coder.Output` (typealias)
+- `IETF.RFC.9112.Host.Failure` (enum)
+- `IETF.RFC.9112.Message` (enum)
+- `IETF.RFC.9112.Message.Body` (struct)
+- `IETF.RFC.9112.Message.Body.Length` (enum)
+- `IETF.RFC.9112.Message.Body.Length.Context` (enum)
+- `IETF.RFC.9112.Message.Body.Length.Error` (enum)
+- `IETF.RFC.9112.Message.Coder` (struct)
+- `IETF.RFC.9112.Message.Coder.Error` (enum)
+- `IETF.RFC.9112.Message.Coder.Limits` (struct)
+- `IETF.RFC.9112.Message.Coder.Phase` (enum)
+- `IETF.RFC.9112.Message.Coder.Terminal` (enum)
+- `IETF.RFC.9112.Message.Error` (enum)
+- `IETF.RFC.9112.Message.Limits` (struct)
+- `IETF.RFC.9112.Message.Request` (struct)
+- `IETF.RFC.9112.Message.Response` (struct)
+- `IETF.RFC.9112.Request` (enum)
+- `IETF.RFC.9112.Request.Head` (struct)
+- `IETF.RFC.9112.Request.Head.Coder` (struct)
+- `IETF.RFC.9112.Request.Head.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Request.Head.Coder.Output` (typealias)
+- `IETF.RFC.9112.Request.Head.Error` (enum)
+- `IETF.RFC.9112.Request.Line` (struct)
+- `IETF.RFC.9112.Request.Line.Coder` (struct)
+- `IETF.RFC.9112.Request.Line.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Request.Line.Coder.Output` (typealias)
+- `IETF.RFC.9112.Request.Line.Error` (enum)
+- `IETF.RFC.9112.Request.Target` (enum)
+- `IETF.RFC.9112.Request.Target.Coder` (struct)
+- `IETF.RFC.9112.Request.Target.Coder.Output` (typealias)
+- `IETF.RFC.9112.Request.Target.Error` (enum)
+- `IETF.RFC.9112.Request.Target.Failure` (enum)
+- `IETF.RFC.9112.Response` (enum)
+- `IETF.RFC.9112.Response.Head` (struct)
+- `IETF.RFC.9112.Response.Head.Coder` (struct)
+- `IETF.RFC.9112.Response.Head.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Response.Head.Coder.Output` (typealias)
+- `IETF.RFC.9112.Response.Head.Error` (enum)
+- `IETF.RFC.9112.Response.Line` (struct)
+- `IETF.RFC.9112.Response.Line.Coder` (struct)
+- `IETF.RFC.9112.Response.Line.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Response.Line.Coder.Output` (typealias)
+- `IETF.RFC.9112.Response.Line.Error` (enum)
+- `IETF.RFC.9112.Transfer` (enum)
+- `IETF.RFC.9112.Transfer.Coding` (enum)
+- `IETF.RFC.9112.Transfer.Coding.Chunked` (enum)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Coder` (struct)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Coder.Output` (typealias)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Error` (enum)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Extension` (struct)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Result` (struct)
+- `IETF.RFC.9112.Transfer.Coding.Chunked.Size` (struct)
+- `IETF.RFC.9112.Transfer.Encoding` (struct)
+- `IETF.RFC.9112.Transfer.Encoding.Coder` (struct)
+- `IETF.RFC.9112.Transfer.Encoding.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Transfer.Encoding.Coder.Output` (typealias)
+- `IETF.RFC.9112.Transfer.Encoding.Error` (enum)
+- `IETF.RFC.9112.Version` (enum)
+- `IETF.RFC.9112.Version.Coder` (struct)
+- `IETF.RFC.9112.Version.Coder.Failure` (typealias)
+- `IETF.RFC.9112.Version.Coder.Output` (typealias)
+- `IETF.RFC.9112.Version.Error` (enum)
