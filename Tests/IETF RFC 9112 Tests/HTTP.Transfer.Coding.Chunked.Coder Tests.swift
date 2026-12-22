@@ -84,5 +84,27 @@
                 try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
             }
         }
+
+        @Test(arguments: [
+            (";name=\"two words\"", "two words"),
+            (";name=\"a;b\"", nil),
+            (";name=plain", "plain"),
+            (";name=\"", "\""),
+            (";name=\"open", "\"open"),
+        ])
+        func `a chunk extension's value loses its quotes only when it has both`(written: String, value: String?) throws {
+            var input = ArraySlice([Byte](utf8: "1\(written)\r\na\r\n0\r\n\r\n"))
+            let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            if let value { #expect(result.extensions.first?.first?.value == value) }
+        }
+
+        @Test
+        func `an extension is written quoted when its value needs it`() {
+            typealias Extension = IETF.RFC.`9112`.Transfer.Coding.Chunked.Extension
+            #expect(Extension(name: "a").text == ";a")
+            #expect(Extension(name: "a", value: "b").text == ";a=b")
+            #expect(Extension(name: "a", value: "b c").text == ";a=\"b c\"")
+            #expect(Extension(name: "a", value: "b;c").text == ";a=\"b;c\"")
+        }
     }
 #endif

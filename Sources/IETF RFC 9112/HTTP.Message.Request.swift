@@ -55,3 +55,5 @@ extension IETF.RFC.`9112`.Message.Request {
         )
     }
 }
+
+extension IETF.RFC.`9112`.Message.Request: Swift.Sendable where Content: Swift.Sendable {}

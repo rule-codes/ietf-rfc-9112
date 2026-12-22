@@ -127,4 +127,10 @@ struct `HTTP.Message.Body.Length Tests` {
         #expect(length.hasBody)
         #expect(!length.isChunked)
     }
+
+    @Test
+    func `only a close delimited length lasts until the close`() {
+        #expect(IETF.RFC.`9112`.Message.Body.Length.untilClose.isUntilClose)
+        #expect(!IETF.RFC.`9112`.Message.Body.Length.chunked.isUntilClose)
+    }
 }

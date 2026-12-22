@@ -162,7 +162,7 @@
                 return IETF.RFC.`9112`.Message.Body(content: content)
 
             case .chunked:
-                var input = buffer[...]
+                var input = ArraySlice(buffer)
                 let result: IETF.RFC.`9112`.Transfer.Coding.Chunked.Result
                 do throws(IETF.RFC.`9112`.Transfer.Coding.Chunked.Error) {
                     result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)

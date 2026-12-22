@@ -100,7 +100,7 @@
                 throw .message(error)
             }
 
-            var cursor = bytes[...]
+            var cursor = ArraySlice(bytes)
             let head: IETF.RFC.`9112`.Request.Head
             do throws(IETF.RFC.`9112`.Request.Head.Error) {
                 head = try IETF.RFC.`9112`.Request.Head.Coder<ArraySlice<Byte>, [Byte]>(policy: policy).parse(&cursor)

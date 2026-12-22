@@ -33,6 +33,12 @@ struct `HTTP.Connection Tests` {
     func `options are compared case insensitively`() {
         #expect(IETF.RFC.`9112`.Connection(options: ["Close"]) == .close)
     }
+
+    @Test
+    func `a connection lists its options in order`() {
+        let connection = IETF.RFC.`9112`.Connection(options: ["upgrade", "close"])
+        #expect(connection.description == "close, upgrade")
+    }
 }
 
 @Suite

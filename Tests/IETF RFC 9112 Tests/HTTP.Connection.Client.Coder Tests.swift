@@ -50,6 +50,40 @@
                 #expect(error == .connection(.responseWithoutRequest))
             }
         }
+
+        @Test
+        func `a response without a length lasts until the peer closes`() throws {
+            var client = IETF.RFC.`9112`.Connection.Client.Coder()
+            client.expect(.get)
+            let outstanding = client.outstanding
+            #expect(outstanding == 1)
+            try client.receive(bytes("HTTP/1.1 200 OK\r\n\r\nfirst"))
+            let unconsumed = client.unconsumed
+            #expect(unconsumed > 0)
+            _ = try client.next()
+            guard case .body(let content)? = try client.next() else {
+                Issue.record("expected a body event")
+                return
+            }
+            #expect(text(content) == "first")
+            let waiting = try client.next()
+            #expect(waiting == nil)
+            client.peerClosed()
+            guard case .end? = try client.next() else {
+                Issue.record("expected an end event")
+                return
+            }
+            let terminal = client.finish()
+            #expect(terminal == .clean)
+        }
+
+        @Test
+        func `bytes not yet read are handed back`() throws {
+            var client = IETF.RFC.`9112`.Connection.Client.Coder()
+            try client.receive(bytes("HTTP/1.1"))
+            let rest = client.surrender()
+            #expect(rest == bytes("HTTP/1.1"))
+        }
     }
 
     @Suite
@@ -75,6 +109,19 @@
 
             let isReusable = server.isReusable
             #expect(isReusable)
+        }
+
+        @Test
+        func `a request body is being read until its length has arrived`() throws {
+            var server = IETF.RFC.`9112`.Connection.Server.Coder()
+            try server.receive(bytes("POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 4\r\n\r\nab"))
+            _ = try server.next()
+            let reading = server.isReadingBody
+            let unconsumed = server.unconsumed
+            #expect(reading)
+            #expect(unconsumed == 2)
+            let terminal = server.finish()
+            #expect(terminal == .truncated(unconsumed: 2))
         }
     }
 #endif

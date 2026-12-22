@@ -11,3 +11,5 @@ extension IETF.RFC.`9112`.Connection.Client {
         case finished
     }
 }
+
+extension IETF.RFC.`9112`.Connection.Client.State: Swift.Hashable {}

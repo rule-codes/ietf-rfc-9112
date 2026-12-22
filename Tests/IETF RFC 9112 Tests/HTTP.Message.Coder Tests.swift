@@ -81,5 +81,29 @@
             let body = try #require(read)
             #expect(text(body.content) == "hello")
         }
+
+        @Test
+        func `taken and surrendered bytes are the ones appended`() throws {
+            var coder = IETF.RFC.`9112`.Message.Coder()
+            try coder.append(bytes("abc"), accumulating: .head)
+            let taken = coder.take()
+            #expect(taken == bytes("abc"))
+            try coder.append(bytes("de"), accumulating: .body)
+            let rest = coder.surrender()
+            #expect(rest == bytes("de"))
+        }
+
+        @Test
+        func `an overrun names the limit of the phase that overran`() throws {
+            var head = IETF.RFC.`9112`.Message.Coder(limits: .init(startLine: 1, fieldSection: 1, body: 3))
+            #expect(throws: IETF.RFC.`9112`.Message.Coder.Error.headSectionTooLong(limit: 2)) {
+                try head.append(bytes("abc"), accumulating: .head)
+            }
+            #expect(throws: IETF.RFC.`9112`.Message.Coder.Error.bodyTooLong(limit: 3)) {
+                try head.append(bytes("abcd"), accumulating: .body)
+            }
+            let terminal = head.finish()
+            #expect(terminal == .clean)
+        }
     }
 #endif

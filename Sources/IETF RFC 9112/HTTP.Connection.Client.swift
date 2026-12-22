@@ -69,3 +69,5 @@ extension IETF.RFC.`9112`.Connection.Client {
         }
     }
 }
+
+extension IETF.RFC.`9112`.Connection.Client: Swift.Hashable {}

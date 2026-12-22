@@ -9,3 +9,5 @@ extension IETF.RFC.`9112`.Connection.Server {
         case close
     }
 }
+
+extension IETF.RFC.`9112`.Connection.Server.Event: Swift.Hashable {}

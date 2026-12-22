@@ -107,5 +107,16 @@
                 try request.host
             }
         }
+
+        @Test
+        func `a host is parsed from a field line and serialized again`() throws {
+            var input = ArraySlice([Byte](utf8: " Example.com:8080 \r\n"))
+            let host = try IETF.RFC.`9112`.Host.coder.parse(&input)
+            #expect(host == IETF.RFC.`9112`.Host(name: "example.com", port: IETF.RFC.`3986`.URI.Port(8080)))
+            var buffer: [Byte] = []
+            try IETF.RFC.`9112`.Host.Coder<ArraySlice<Byte>, [Byte]>().serialize(host, into: &buffer)
+            #expect(String(decoding: buffer.map(\.bitPattern), as: UTF8.self) == "Example.com:8080")
+            #expect(Set([host, IETF.RFC.`9112`.Host(name: "EXAMPLE.COM", port: host.port)]).count == 1)
+        }
     }
 #endif

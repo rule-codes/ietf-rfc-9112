@@ -50,5 +50,15 @@
                 try IETF.RFC.`9112`.Request.Line.coder.parse(&input)
             }
         }
+
+        @Test
+        func `a version and a target are read by their shared coders`() throws {
+            var version = ArraySlice([Byte](utf8: "HTTP/1.1 rest"))
+            let read = try IETF.RFC.`9112`.Version.coder.parse(&version)
+            #expect(read == IETF.RFC.`9112`.Version.value)
+            var target = ArraySlice([Byte](utf8: "* rest"))
+            let asterisk = try IETF.RFC.`9112`.Request.Target.coder.parse(&target)
+            #expect(asterisk == .asterisk)
+        }
     }
 #endif

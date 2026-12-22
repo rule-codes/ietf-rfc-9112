@@ -2,7 +2,7 @@ public import Cardinal
 
 extension IETF.RFC.`9112`.Message {
 
-    @frozen public struct Limits: Equatable, Hashable, Sendable {
+    @frozen public struct Limits: Equatable, Hashable {
 
         public var startLine: Cardinal
 

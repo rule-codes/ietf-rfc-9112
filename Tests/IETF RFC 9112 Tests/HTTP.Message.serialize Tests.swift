@@ -115,5 +115,17 @@
                 try response.serialize(answering: .get, into: &buffer)
             }
         }
+
+        @Test
+        func `a message without content is written as its head alone`() throws {
+            var request: [Byte] = []
+            try IETF.RFC.`9112`.Message.Request<[Byte]>(method: .get, target: .asterisk).serialize(into: &request)
+            #expect(String(decoding: request.map(\.bitPattern), as: UTF8.self).hasSuffix("\r\n\r\n"))
+
+            var response: [Byte] = []
+            try IETF.RFC.`9112`.Message.Response<[Byte]>(status: .noContent).serialize(answering: .get, into: &response)
+            let written = String(decoding: response.map(\.bitPattern), as: UTF8.self)
+            #expect(written.hasPrefix("HTTP/1.1 204") && written.hasSuffix("\r\n\r\n"), "\(written)")
+        }
     }
 #endif

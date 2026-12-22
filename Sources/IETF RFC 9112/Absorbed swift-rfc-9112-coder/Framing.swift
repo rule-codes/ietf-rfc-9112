@@ -15,7 +15,7 @@
             guard !values.isEmpty else { return nil }
 
             let combined = values.map(\.text).joined(separator: ", ")
-            var input = [Byte](utf8: combined)[...]
+            var input = ArraySlice([Byte](utf8: combined))
 
             do throws(IETF.RFC.`9112`.Transfer.Encoding.Error) {
                 return try IETF.RFC.`9112`.Transfer.Encoding.coder.parse(&input)
@@ -51,7 +51,7 @@
             let values = headers.values(.connection)
             guard !values.isEmpty else { return nil }
 
-            var input = [Byte](utf8: values.map(\.text).joined(separator: ", "))[...]
+            var input = ArraySlice([Byte](utf8: values.map(\.text).joined(separator: ", ")))
             do throws(IETF.RFC.`9112`.Connection.Error) {
                 return try IETF.RFC.`9112`.Connection.coder.parse(&input)
             } catch {

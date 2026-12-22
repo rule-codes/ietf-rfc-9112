@@ -21,3 +21,5 @@ extension IETF.RFC.`9112`.Request {
         }
     }
 }
+
+extension IETF.RFC.`9112`.Request.Head: Swift.Hashable {}

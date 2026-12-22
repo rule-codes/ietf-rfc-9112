@@ -67,3 +67,5 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
         return age > timeout
     }
 }
+
+extension IETF.RFC.`9112`.Connection.Pipeline: Swift.Hashable {}

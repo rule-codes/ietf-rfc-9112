@@ -146,7 +146,7 @@
             _ bytes: [Byte],
             policy: IETF.RFC.`9112`.Field.ObsFold.Policy
         ) throws(IETF.RFC.`9112`.Message.Error) -> IETF.RFC.`9110`.Message.Trailers {
-            var input = bytes[...]
+            var input = ArraySlice(bytes)
             var fields: [IETF.RFC.`9110`.Field] = []
             while !Scanning.terminator(&input) {
                 do throws(IETF.RFC.`9112`.Field.Error) {

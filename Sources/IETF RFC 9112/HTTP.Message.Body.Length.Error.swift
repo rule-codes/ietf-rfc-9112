@@ -15,3 +15,5 @@ extension IETF.RFC.`9112`.Message.Body.Length {
         case transferEncodingWithoutChunked
     }
 }
+
+extension IETF.RFC.`9112`.Message.Body.Length.Error: Swift.Hashable {}

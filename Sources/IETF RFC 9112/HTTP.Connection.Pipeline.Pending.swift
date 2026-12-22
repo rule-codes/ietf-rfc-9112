@@ -15,3 +15,5 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
         }
     }
 }
+
+extension IETF.RFC.`9112`.Connection.Pipeline.Pending: Swift.Hashable {}

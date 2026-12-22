@@ -1,5 +1,5 @@
 extension IETF.RFC.`9112`.Transfer {
-    @frozen public struct Encoding: Sendable, Equatable, Hashable {
+    @frozen public struct Encoding: Equatable, Hashable {
 
         private let storage: Storage
 

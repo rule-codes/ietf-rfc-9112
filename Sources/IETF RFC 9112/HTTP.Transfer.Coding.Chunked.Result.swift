@@ -19,3 +19,5 @@ extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
         }
     }
 }
+
+extension IETF.RFC.`9112`.Transfer.Coding.Chunked.Result: Swift.Hashable {}
