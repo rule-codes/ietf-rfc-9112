@@ -56,10 +56,10 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            buffer.append(contentsOf: Scanning.bytes(output.name.description))
+            Scanning.append(output.name.description, to: &buffer)
             buffer.append(Byte(bitPattern: 0x3A))
             buffer.append(Scanning.space)
-            buffer.append(contentsOf: Scanning.bytes(output.value.description))
+            Scanning.append(output.value.description, to: &buffer)
         }
 
         private borrowing func fold(_ input: inout Input, into value: inout String) throws(Failure) {

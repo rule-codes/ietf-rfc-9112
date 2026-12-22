@@ -83,10 +83,10 @@
                 let end = min(offset + Int(clamping: size.count), output.data.endIndex)
                 let slice = output.data[offset..<end]
 
-                buffer.append(contentsOf: Scanning.bytes(String(slice.count, radix: 16)))
+                Scanning.append(String(slice.count, radix: 16), to: &buffer)
                 if chunk < output.extensions.count {
                     for element in output.extensions[chunk] {
-                        buffer.append(contentsOf: Scanning.bytes(element.text))
+                        Scanning.append(element.text, to: &buffer)
                     }
                 }
                 buffer.append(contentsOf: Scanning.crlf)
@@ -97,13 +97,13 @@
                 chunk += 1
             }
 
-            buffer.append(contentsOf: Scanning.bytes("0"))
+            Scanning.append("0", to: &buffer)
             buffer.append(contentsOf: Scanning.crlf)
 
             for trailer in output.trailers {
-                buffer.append(
-                    contentsOf: Scanning.bytes("\(trailer.name.description): \(trailer.value.description)")
-                )
+                Scanning.append(trailer.name.description, to: &buffer)
+                Scanning.append(": ", to: &buffer)
+                Scanning.append(trailer.value.description, to: &buffer)
                 buffer.append(contentsOf: Scanning.crlf)
             }
 

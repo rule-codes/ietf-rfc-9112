@@ -37,7 +37,7 @@
             _ output: IETF.RFC.`9112`.Host,
             into buffer: inout Buffer
         ) throws(IETF.RFC.`9112`.Host.Failure) {
-            buffer.append(contentsOf: Scanning.bytes(output.description))
+            Scanning.append(output.description, to: &buffer)
         }
     }
 

@@ -33,7 +33,7 @@
             _ output: IETF.RFC.`9110`.Version,
             into buffer: inout Buffer
         ) throws(Failure) {
-            buffer.append(contentsOf: Scanning.bytes("HTTP/\(output.major).\(output.minor)"))
+            Scanning.append("HTTP/\(output.major).\(output.minor)", to: &buffer)
         }
     }
 

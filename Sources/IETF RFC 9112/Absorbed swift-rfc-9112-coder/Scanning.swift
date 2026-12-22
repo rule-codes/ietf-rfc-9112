@@ -52,8 +52,8 @@
             String(decoding: bytes, as: UTF8.self)
         }
 
-        static func bytes(_ text: String) -> [Byte] {
-            text.utf8.map(Byte.init(bitPattern:))
+        static func append<Buffer: RangeReplaceableCollection<Byte>>(_ text: String, to buffer: inout Buffer) {
+            buffer.append(contentsOf: text.utf8.lazy.map(Byte.init(bitPattern:)))
         }
 
         static func trimmed(_ text: String) -> String {
