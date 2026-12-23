@@ -18,4 +18,6 @@
             case mismatch(IETF.RFC.`9112`.Host, authority: IETF.RFC.`9112`.Host?)
         }
     }
+
+    extension IETF.RFC.`9112`.Host.Failure: Swift.Hashable {}
 #endif

@@ -26,4 +26,6 @@
             case trailer(IETF.RFC.`9112`.Field.Error)
         }
     }
+
+    extension IETF.RFC.`9112`.Message.Error: Swift.Hashable {}
 #endif

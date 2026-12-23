@@ -15,4 +15,6 @@
             case tunnel
         }
     }
+
+    extension IETF.RFC.`9112`.Connection.Client.Coder.Event: Swift.Hashable {}
 #endif

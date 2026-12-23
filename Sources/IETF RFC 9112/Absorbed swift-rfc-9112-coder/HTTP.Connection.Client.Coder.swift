@@ -138,4 +138,7 @@
             messages.finish()
         }
     }
+
+    extension IETF.RFC.`9112`.Connection.Client.Coder: Swift.Equatable {}
+    extension IETF.RFC.`9112`.Connection.Client.Coder: Swift.Hashable {}
 #endif

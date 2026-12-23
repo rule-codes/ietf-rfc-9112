@@ -12,4 +12,6 @@
             case statusOutOfRange(Int)
         }
     }
+
+    extension IETF.RFC.`9112`.Response.Line.Error: Swift.Hashable {}
 #endif

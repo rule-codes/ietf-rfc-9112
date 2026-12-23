@@ -10,4 +10,6 @@
             case number(String)
         }
     }
+
+    extension IETF.RFC.`9112`.Version.Error: Swift.Hashable {}
 #endif

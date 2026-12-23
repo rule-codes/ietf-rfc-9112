@@ -8,4 +8,6 @@
             case connection(IETF.RFC.`9112`.Connection.Server.Error)
         }
     }
+
+    extension IETF.RFC.`9112`.Connection.Server.Coder.Error: Swift.Hashable {}
 #endif

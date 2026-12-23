@@ -18,4 +18,6 @@
             case length(IETF.RFC.`9112`.Message.Body.Length.Error)
         }
     }
+
+    extension IETF.RFC.`9112`.Request.Head.Error: Swift.Hashable {}
 #endif

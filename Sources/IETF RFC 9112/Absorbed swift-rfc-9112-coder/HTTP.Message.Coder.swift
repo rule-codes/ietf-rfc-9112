@@ -188,4 +188,7 @@
             }
         }
     }
+
+    extension IETF.RFC.`9112`.Message.Coder: Swift.Equatable {}
+    extension IETF.RFC.`9112`.Message.Coder: Swift.Hashable {}
 #endif

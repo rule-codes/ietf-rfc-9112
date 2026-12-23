@@ -18,4 +18,6 @@
             case chunked(IETF.RFC.`9112`.Transfer.Coding.Chunked.Error)
         }
     }
+
+    extension IETF.RFC.`9112`.Message.Coder.Error: Swift.Hashable {}
 #endif

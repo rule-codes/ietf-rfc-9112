@@ -13,4 +13,6 @@
             case end(IETF.RFC.`9110`.Message.Trailers)
         }
     }
+
+    extension IETF.RFC.`9112`.Connection.Server.Coder.Event: Swift.Hashable {}
 #endif

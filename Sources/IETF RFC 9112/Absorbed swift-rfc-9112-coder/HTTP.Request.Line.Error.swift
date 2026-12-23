@@ -12,4 +12,6 @@
             case version(IETF.RFC.`9112`.Version.Error)
         }
     }
+
+    extension IETF.RFC.`9112`.Request.Line.Error: Swift.Hashable {}
 #endif

@@ -18,4 +18,6 @@
             case obsoleteLineFolding
         }
     }
+
+    extension IETF.RFC.`9112`.Field.Error: Swift.Hashable {}
 #endif
