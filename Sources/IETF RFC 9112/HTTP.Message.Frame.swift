@@ -6,7 +6,7 @@
     extension IETF.RFC.`9112`.Message {
 
         @usableFromInline
-        struct Frame {
+        struct Frame: Sendable {
 
             var phase: Phase = .head
 
