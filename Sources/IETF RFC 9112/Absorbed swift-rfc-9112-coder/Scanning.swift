@@ -56,6 +56,15 @@
             buffer.append(contentsOf: text.utf8.lazy.map(Byte.init(bitPattern:)))
         }
 
+        static func trimmed(_ bytes: [Byte]) -> ArraySlice<Byte> {
+            let isWhitespace: (Byte) -> Bool = { $0.bitPattern == 0x20 || $0.bitPattern == 0x09 }
+            guard
+                let first = bytes.firstIndex(where: { !isWhitespace($0) }),
+                let last = bytes.lastIndex(where: { !isWhitespace($0) })
+            else { return [] }
+            return bytes[first...last]
+        }
+
         static func trimmed(_ text: String) -> String {
             var slice = Substring(text)
             while let first = slice.first, first == " " || first == "\t" {

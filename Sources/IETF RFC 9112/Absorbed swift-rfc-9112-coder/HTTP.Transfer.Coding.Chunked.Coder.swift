@@ -59,7 +59,7 @@
                         guard !line.isEmpty else {
                             return Output(data: data, extensions: extensions, trailers: trailers)
                         }
-                        if let trailer = Self.trailer(Scanning.text(line)) {
+                        if let trailer = Self.trailer(line) {
                             trailers.append(trailer)
                         }
                     }
@@ -103,7 +103,7 @@
             for trailer in output.trailers {
                 Scanning.append(trailer.name.description, to: &buffer)
                 Scanning.append(": ", to: &buffer)
-                Scanning.append(trailer.value.description, to: &buffer)
+                trailer.value.serialize(into: &buffer)
                 buffer.append(contentsOf: Scanning.crlf)
             }
 
@@ -117,14 +117,10 @@
             }
         }
 
-        private static func trailer(_ line: String) -> IETF.RFC.`9110`.Field? {
-            let parts = line.split(separator: ":", maxSplits: 1)
-            guard parts.count == 2 else { return nil }
-            do throws(IETF.RFC.`9110`.Field.Error) {
-                return try IETF.RFC.`9110`.Field(
-                    name: Scanning.trimmed(String(parts[0])),
-                    value: Scanning.trimmed(String(parts[1]))
-                )
+        private static func trailer(_ line: [Byte]) -> IETF.RFC.`9110`.Field? {
+            var input = line[...]
+            do throws(IETF.RFC.`9112`.Field.Error) {
+                return try IETF.RFC.`9112`.Field.coder.parse(&input)
             } catch {
                 return nil
             }

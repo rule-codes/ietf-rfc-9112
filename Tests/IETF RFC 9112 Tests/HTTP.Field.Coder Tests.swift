@@ -66,5 +66,27 @@
 
             #expect(field.value.rawValue == "first second")
         }
+
+        @Test
+        func `a value that is not UTF-8 is read and written octet for octet`() throws {
+            let line = bytes("X-Name: caf") + [Byte(bitPattern: 0xE9), Byte(bitPattern: 0xFF)]
+            var input = line[...]
+
+            let field = try IETF.RFC.`9112`.Field.coder.parse(&input)
+            var buffer: [Byte] = []
+            try IETF.RFC.`9112`.Field.coder.serialize(field, into: &buffer)
+
+            #expect(!field.value.isText)
+            #expect(buffer == line)
+        }
+
+        @Test
+        func `a value with NUL is refused`() {
+            var input = (bytes("X-Name: a") + [Byte(bitPattern: 0x00)])[...]
+
+            #expect(throws: IETF.RFC.`9112`.Field.Error.value("a\u{0}")) {
+                try IETF.RFC.`9112`.Field.coder.parse(&input)
+            }
+        }
     }
 #endif

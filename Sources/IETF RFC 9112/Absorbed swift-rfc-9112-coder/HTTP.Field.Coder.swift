@@ -38,7 +38,7 @@
                 throw .whitespaceBeforeColon
             }
 
-            var value = Scanning.trimmed(Scanning.text(Scanning.line(&input)))
+            var value = Array(Scanning.trimmed(Scanning.line(&input)))
             try fold(&input, into: &value)
 
             let name: IETF.RFC.`9110`.Field.Name
@@ -51,7 +51,7 @@
             do throws(IETF.RFC.`9110`.Field.Error) {
                 return IETF.RFC.`9110`.Field(name: name, value: try IETF.RFC.`9110`.Field.Value(value))
             } catch {
-                throw .value(value)
+                throw .value(Scanning.text(value))
             }
         }
 
@@ -59,10 +59,10 @@
             Scanning.append(output.name.description, to: &buffer)
             buffer.append(Byte(bitPattern: 0x3A))
             buffer.append(Scanning.space)
-            Scanning.append(output.value.description, to: &buffer)
+            output.value.serialize(into: &buffer)
         }
 
-        private borrowing func fold(_ input: inout Input, into value: inout String) throws(Failure) {
+        private borrowing func fold(_ input: inout Input, into value: inout [Byte]) throws(Failure) {
             while true {
                 let mark = input.checkpoint
                 guard Scanning.terminator(&input) else { return }
@@ -82,7 +82,8 @@
 
                 case .space:
                     input.seek(to: continuation)
-                    value += " " + Scanning.trimmed(Scanning.text(Scanning.line(&input)))
+                    value.append(Scanning.space)
+                    value.append(contentsOf: Scanning.trimmed(Scanning.line(&input)))
 
                 case .discard:
                     input.seek(to: continuation)

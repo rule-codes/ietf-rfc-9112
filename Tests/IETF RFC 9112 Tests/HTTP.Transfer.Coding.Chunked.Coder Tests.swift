@@ -40,6 +40,27 @@
         }
 
         @Test
+        func `a trailer that is not UTF-8 is read and written octet for octet`() throws {
+            let body = bytes("5\r\nhello\r\n0\r\nX-Name: ") + [Byte(bitPattern: 0xE9)] + bytes("\r\n\r\n")
+            var input = body[...]
+
+            let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            var buffer: [Byte] = []
+            try IETF.RFC.`9112`.Transfer.Coding.Chunked.Result.coder.serialize(result, into: &buffer)
+
+            #expect(buffer == body)
+        }
+
+        @Test
+        func `a trailer with white space before its colon is dropped, an empty one is kept`() throws {
+            var input = bytes("0\r\nX-A : a\r\nX-B:\r\n\r\n")[...]
+
+            let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+
+            #expect(result.trailers.map(\.description) == ["X-B: "])
+        }
+
+        @Test
         func `a chunked body round trips`() throws {
             let result = IETF.RFC.`9112`.Transfer.Coding.Chunked.Result(
                 data: bytes("hello"),
