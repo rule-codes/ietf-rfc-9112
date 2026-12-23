@@ -16,7 +16,7 @@
             let field = try IETF.RFC.`9112`.Field.coder.parse(&input)
 
             #expect(field.name == .contentLength)
-            #expect(field.value.rawValue == "42")
+            #expect(field.value.text == "42")
         }
 
         @Test
@@ -64,7 +64,7 @@
             let coder = IETF.RFC.`9112`.Field.Coder<ArraySlice<Byte>, [Byte]>(policy: .space)
             let field = try coder.parse(&input)
 
-            #expect(field.value.rawValue == "first second")
+            #expect(field.value.text == "first second")
         }
 
         @Test

@@ -36,7 +36,7 @@
             let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
 
             #expect(result.trailers.count == 1)
-            #expect(result.trailers.first?.value.rawValue == "soon")
+            #expect(result.trailers.first?.value.text == "soon")
         }
 
         @Test
