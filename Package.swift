@@ -22,7 +22,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main", traits: ["Coder"]),
-        .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ietf-rfc-9110",
@@ -81,7 +80,6 @@ let package = Package(
             name: "IETF RFC 9112",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
@@ -100,7 +98,7 @@ let package = Package(
                 .target(name: "IETF RFC 9112"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),

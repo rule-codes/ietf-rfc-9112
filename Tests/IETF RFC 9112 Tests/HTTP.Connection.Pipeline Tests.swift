@@ -9,7 +9,7 @@ struct `HTTP.Connection.Pipeline Tests` {
         try IETF.RFC.`5322`.DateTime("Tue, 22 Dec 2026 12:00:\(second) +0000")
     }
 
-    static func request(_ method: IETF.RFC.`9110`.Method) -> IETF.RFC.`9112`.Message.Request<[UInt8]> {
+    static func request(_ method: IETF.RFC.`9110`.Method) -> IETF.RFC.`9110`.Message.Request<[UInt8]> {
         .init(method: method, target: .asterisk)
     }
 

@@ -35,7 +35,7 @@ extension IETF.RFC.`9112`.Connection.Pipeline {
 extension IETF.RFC.`9112`.Connection.Pipeline {
 
     public mutating func append<Content>(
-        _ request: IETF.RFC.`9112`.Message.Request<Content>,
+        _ request: IETF.RFC.`9110`.Message.Request<Content>,
         at moment: IETF.RFC.`5322`.DateTime
     ) -> Bool {
         if !allowsPipelining, !pending.isEmpty { return false }

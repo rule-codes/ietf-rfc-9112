@@ -33,11 +33,11 @@
         }
 
         public init<Content>(
-            _ message: IETF.RFC.`9112`.Message.Response<Content>,
+            _ message: IETF.RFC.`9110`.Message.Response<Content>,
             answering method: IETF.RFC.`9110`.Method
         ) throws(Error) {
             try self.init(
-                line: IETF.RFC.`9112`.Response.Line(version: message.version, status: message.status, reason: message.reason),
+                line: IETF.RFC.`9112`.Response.Line(status: message.status, reason: message.reason),
                 framing: message.headers,
                 answering: method
             )
