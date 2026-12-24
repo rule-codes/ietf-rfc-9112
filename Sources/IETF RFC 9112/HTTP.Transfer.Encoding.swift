@@ -96,7 +96,7 @@ extension IETF.RFC.`9112`.Transfer.Encoding {
             return name == "chunked" ? 1 : 0
 
         case .list(let encodings):
-            return encodings.filter { $0.isChunked }.count
+            return encodings.count(where: { $0.isChunked })
         }
     }
 }
