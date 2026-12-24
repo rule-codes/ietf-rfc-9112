@@ -20,6 +20,15 @@
         }
 
         @Test
+        func `a method that is no token is refused`() {
+            var input = bytes("G(T / HTTP/1.1")[...]
+
+            #expect(throws: IETF.RFC.`9112`.Request.Line.Error.invalidMethod("G(T")) {
+                try IETF.RFC.`9112`.Request.Line.coder.parse(&input)
+            }
+        }
+
+        @Test
         func `a request line round trips`() throws {
             var input = bytes("POST /orders HTTP/1.1")[...]
             let line = try IETF.RFC.`9112`.Request.Line.coder.parse(&input)

@@ -31,7 +31,8 @@
                 throw .expectedSpace
             }
 
-            let method = IETF.RFC.`9110`.Method(rawValue: Scanning.text(methodToken))
+            let text = Scanning.text(methodToken)
+            guard let method = IETF.RFC.`9110`.Method(rawValue: text) else { throw .invalidMethod(text) }
 
             let target: IETF.RFC.`9112`.Request.Target
             do throws(IETF.RFC.`9112`.Request.Target.Failure) {

@@ -4,6 +4,7 @@
         @frozen public enum Error: Swift::Error, Equatable {
 
             case emptyMethod
+            case invalidMethod(String)
 
             case expectedSpace
 

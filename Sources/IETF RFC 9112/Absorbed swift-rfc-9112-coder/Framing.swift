@@ -25,24 +25,14 @@
         }
 
         static func contentLength(in headers: IETF.RFC.`9110`.Message.Headers) throws(Error) -> Cardinal? {
-            let values = headers.values(.contentLength)
-            guard !values.isEmpty else { return nil }
-
-            var tokens: [String] = []
-            for value in values {
-                for element in value.text.split(separator: ",", omittingEmptySubsequences: false) {
-                    let token = Scanning.trimmed(String(element))
-                    guard !token.isEmpty, token.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else {
-                        throw .contentLength(value.text)
-                    }
-                    tokens.append(token)
+            do throws(IETF.RFC.`9110`.Content.Length.Error) {
+                return try IETF.RFC.`9110`.Content.Length(headers)?.count
+            } catch {
+                switch error {
+                case .invalid(let text), .excessive(let text): throw .contentLength(text)
+                case .conflicting(let values): throw .conflictingContentLength(values)
                 }
             }
-
-            guard let first = tokens.first else { throw .contentLength("") }
-            guard tokens.allSatisfy({ $0 == first }) else { throw .conflictingContentLength(tokens) }
-            guard let length = Int(first) else { throw .contentLength(first) }
-            return Cardinal(UInt(length))
         }
 
         static func connection(
