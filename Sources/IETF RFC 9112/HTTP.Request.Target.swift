@@ -19,7 +19,7 @@ extension IETF.RFC.`9112`.Request.Target {
         case .resource(let resource):
             if resource.scheme != nil {
                 self = .absolute(resource)
-            } else if let path = resource.path {
+            } else if let path = target.path {
                 self = .origin(path: path, query: resource.query)
             } else {
                 throw .path
