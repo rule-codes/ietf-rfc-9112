@@ -74,6 +74,7 @@ let package = Package(
                 .trait(name: "Repetition", condition: .when(traits: ["Coder"])),
             ]
         ),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -90,6 +91,7 @@ let package = Package(
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Stream", package: "stream"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

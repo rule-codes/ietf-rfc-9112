@@ -1,7 +1,9 @@
 public import Cardinal
+import Product_Macro
 
 extension IETF.RFC.`9112`.Message {
 
+    @Memberwise
     @frozen public struct Limits: Equatable, Hashable {
 
         public var startLine: Cardinal
@@ -13,20 +15,6 @@ extension IETF.RFC.`9112`.Message {
         public var trailerSection: Cardinal
 
         public var informational: Cardinal
-
-        public init(
-            startLine: Cardinal,
-            fieldSection: Cardinal,
-            chunkLine: Cardinal,
-            trailerSection: Cardinal,
-            informational: Cardinal
-        ) {
-            self.startLine = startLine
-            self.fieldSection = fieldSection
-            self.chunkLine = chunkLine
-            self.trailerSection = trailerSection
-            self.informational = informational
-        }
     }
 }
 
