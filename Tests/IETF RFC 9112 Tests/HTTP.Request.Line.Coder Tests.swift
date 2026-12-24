@@ -60,5 +60,14 @@
             let asterisk = try IETF.RFC.`9112`.Request.Target.coder.parse(&target)
             #expect(asterisk == .asterisk)
         }
+
+        @Test(arguments: [":443", "example.org:65536"])
+        func `a CONNECT target with an empty host or a port that Port cannot hold is rejected`(target: String) {
+            var input = bytes("CONNECT \(target) HTTP/1.1")[...]
+
+            #expect(throws: (any Swift::Error).self) {
+                try IETF.RFC.`9112`.Request.Line.coder.parse(&input)
+            }
+        }
     }
 #endif

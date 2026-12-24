@@ -56,12 +56,15 @@
             }
 
             if method == .connect {
+                let authority: IETF.RFC.`3986`.URI.Authority
                 do throws(IETF.RFC.`3986`.URI.Authority.Error) {
-                    self = .authority(try IETF.RFC.`3986`.URI.Authority(text))
-                    return
+                    authority = try IETF.RFC.`3986`.URI.Authority(text)
                 } catch {
                     throw .authority
                 }
+                guard authority.host != .registeredName(""), authority.unheldPort == nil else { throw .authority }
+                self = .authority(authority)
+                return
             }
 
             let components = text.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
