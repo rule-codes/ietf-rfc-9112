@@ -36,7 +36,7 @@
                 let header = Scanning.text(Scanning.line(&input))
                 guard Scanning.crlfTerminator(&input) else { throw .missingCRLF }
 
-                let parts = header.split(separator: ";", maxSplits: 1)
+                let parts = header.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false)
                 guard let sizeText = parts.first.map({ Scanning.trimmed(String($0)) }),
                     !sizeText.isEmpty,
                     sizeText.utf8.allSatisfy(Self.isHexadecimal),

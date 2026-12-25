@@ -125,6 +125,15 @@
             }
         }
 
+        @Test(arguments: [";5\r\nhello\r\n0\r\n\r\n", "5\r\nhello\r\n;0\r\n\r\n"])
+        func `a chunk line begins with its size`(body: String) {
+            var input = bytes(body)[...]
+
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.invalidChunkSize) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
+        }
+
         @Test(arguments: ["0\r\nX: y\r\r\n", "0\r\n\r"])
         func `a bare carriage return ends no trailer line`(body: String) {
             var input = bytes(body)[...]
