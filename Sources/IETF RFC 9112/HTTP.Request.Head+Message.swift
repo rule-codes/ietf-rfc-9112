@@ -8,6 +8,8 @@
             line: IETF.RFC.`9112`.Request.Line,
             framing headers: IETF.RFC.`9110`.Message.Headers
         ) throws(Error) {
+            guard line.version.major == IETF.RFC.`9112`.Version.value.major else { throw .version(line.version) }
+
             let transferEncoding: IETF.RFC.`9112`.Transfer.Encoding?
             let contentLength: Cardinal?
             do throws(Framing.Error) {

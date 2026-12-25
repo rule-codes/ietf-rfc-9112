@@ -14,15 +14,19 @@
 
             public let policy: IETF.RFC.`9112`.Field.ObsFold.Policy
 
+            public let targets: IETF.RFC.`9112`.Request.Target.Policy
+
             var frame: IETF.RFC.`9112`.Message.Frame
 
             public init(
                 limits: IETF.RFC.`9112`.Message.Limits = .default,
-                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected
+                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected,
+                targets: IETF.RFC.`9112`.Request.Target.Policy = .rejected
             ) {
                 self.connection = IETF.RFC.`9112`.Connection.Server()
                 self.limits = limits
                 self.policy = policy
+                self.targets = targets
                 self.frame = IETF.RFC.`9112`.Message.Frame()
             }
         }
@@ -103,7 +107,7 @@
             var cursor = ArraySlice(bytes)
             let head: IETF.RFC.`9112`.Request.Head
             do throws(IETF.RFC.`9112`.Request.Head.Error) {
-                head = try IETF.RFC.`9112`.Request.Head.Coder<ArraySlice<Byte>, [Byte]>(policy: policy).parse(&cursor)
+                head = try IETF.RFC.`9112`.Request.Head.Coder<ArraySlice<Byte>, [Byte]>(policy: policy, targets: targets).parse(&cursor)
             } catch {
                 throw .message(.request(error))
             }

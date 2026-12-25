@@ -13,8 +13,14 @@
 
             public let policy: IETF.RFC.`9112`.Field.ObsFold.Policy
 
-            public init(policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected) {
+            public let targets: IETF.RFC.`9112`.Request.Target.Policy
+
+            public init(
+                policy: IETF.RFC.`9112`.Field.ObsFold.Policy = .rejected,
+                targets: IETF.RFC.`9112`.Request.Target.Policy = .rejected
+            ) {
                 self.policy = policy
+                self.targets = targets
             }
         }
 
@@ -30,7 +36,7 @@
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let line: IETF.RFC.`9112`.Request.Line
             do throws(IETF.RFC.`9112`.Request.Line.Error) {
-                line = try IETF.RFC.`9112`.Request.Line.Coder<Input, Buffer>().parse(&input)
+                line = try IETF.RFC.`9112`.Request.Line.Coder<Input, Buffer>(targets: targets).parse(&input)
             } catch {
                 throw .line(error)
             }

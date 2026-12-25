@@ -13,8 +13,11 @@
 
             public let method: IETF.RFC.`9110`.Method
 
-            public init(method: IETF.RFC.`9110`.Method = .get) {
+            public let policy: IETF.RFC.`9112`.Request.Target.Policy
+
+            public init(method: IETF.RFC.`9110`.Method = .get, policy: IETF.RFC.`9112`.Request.Target.Policy = .rejected) {
                 self.method = method
+                self.policy = policy
             }
         }
 
@@ -29,8 +32,19 @@
             let token = Scanning.take(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
+            return try read(token).target
+        }
+
+        func read(_ token: [Byte]) throws(IETF.RFC.`9112`.Request.Target.Failure) -> (target: Output, received: String?) {
             guard !token.isEmpty else { throw .empty }
-            return try IETF.RFC.`9112`.Request.Target(Scanning.text(token), method: method)
+            let arrived = Scanning.text(token)
+            let text =
+                switch policy {
+                case .rejected: arrived
+                case .encoded: IETF.RFC.`9112`.Request.Target.encoded(arrived, method: method)
+                }
+            let target = try IETF.RFC.`9112`.Request.Target(text, method: method)
+            return (target, target.text.utf8.elementsEqual(token.lazy.map(\.bitPattern)) ? nil : arrived)
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(IETF.RFC.`9112`.Request.Target.Failure) {
@@ -46,7 +60,7 @@
                 return
             }
 
-            if text.contains("://") {
+            if method != .connect, text.utf8.first != 0x2F, text.contains("://") {
                 do throws(IETF.RFC.`3986`.Error) {
                     self = .absolute(try IETF.RFC.`3986`.URI(text))
                     return
@@ -88,7 +102,35 @@
             }
         }
 
-        var text: String {
+        static func encoded(_ text: String, method: IETF.RFC.`9110`.Method) -> String {
+            let units = text.utf8
+            let start: String.Index
+            if method == .connect {
+                return text
+            } else if units.first == 0x2F {
+                start = units.startIndex
+            } else if let colon = units.firstIndex(of: 0x3A), text[colon...].hasPrefix("://") {
+                let authority = units.index(colon, offsetBy: 3)
+                start = units[authority...].firstIndex { $0 == 0x2F || $0 == 0x3F } ?? units.endIndex
+            } else {
+                return text
+            }
+
+            var encoded = [UInt8](units[..<start])
+            for unit in units[start...] {
+                switch unit {
+                case 0x22, 0x3C, 0x3E, 0x5B...0x5E, 0x60, 0x7B...0x7D:
+                    let digits: [UInt8] = Array("0123456789ABCDEF".utf8)
+                    encoded += [0x25, digits[Int(unit >> 4)], digits[Int(unit & 0x0F)]]
+
+                default:
+                    encoded.append(unit)
+                }
+            }
+            return String(decoding: encoded, as: UTF8.self)
+        }
+
+        public var text: String {
             switch self {
             case .origin(let path, let query):
                 guard let query else { return "\(path)" }

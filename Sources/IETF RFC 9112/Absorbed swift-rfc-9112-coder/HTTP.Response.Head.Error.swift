@@ -1,4 +1,6 @@
 #if Coder
+    public import IETF_RFC_9110
+
     extension IETF.RFC.`9112`.Response.Head {
 
         @frozen public enum Error: Swift::Error, Equatable {
@@ -6,6 +8,8 @@
             case line(IETF.RFC.`9112`.Response.Line.Error)
 
             case expectedTerminator
+
+            case version(IETF.RFC.`9110`.Version)
 
             case field(IETF.RFC.`9112`.Field.Error)
 

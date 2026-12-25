@@ -328,6 +328,44 @@
             }
         }
 
+        @Test(arguments: ["GET / HTTP/2.0\r\nHost: a\r\n\r\n", "PRI * HTTP/2.0\r\n\r\n", "GET / HTTP/0.9\r\n\r\n"])
+        func `a request of another major version is refused`(text: String) async {
+            let got = await read(Server(), bytes(text))
+            #expect(got.events.isEmpty)
+            guard case .message(.request(.version))? = got.error else {
+                Issue.record("\(String(describing: got.error))")
+                return
+            }
+        }
+
+        @Test
+        func `an answer of another major version is refused`() async {
+            let got = await read(client(expecting: .get), bytes("HTTP/2.0 200 OK\r\nContent-Length: 0\r\n\r\n"))
+            guard case .message(.response(.version))? = got.error else {
+                Issue.record("\(String(describing: got.error))")
+                return
+            }
+        }
+
+        @Test
+        func `the server decoder reads a forbidden target where the caller chooses it`() async {
+            let got = await read(Server(targets: .encoded), bytes("GET /?a[]=1 HTTP/1.1\r\nHost: a\r\n\r\n"))
+            #expect(got.clean)
+            guard case .head(let head)? = got.events.first else {
+                Issue.record("no head")
+                return
+            }
+            #expect(head.line.received == "/?a[]=1")
+        }
+
+        @Test
+        func `a piece a reader keeps is not written by the next one`() async {
+            let head = "POST /a HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n"
+            let got = await read(Server(), bytes(head + "3\r\nabc\r\n3\r\ndef\r\n0\r\n\r\n"))
+            let pieces = got.events.compactMap { event -> [Byte]? in if case .body(let some) = event { some } else { nil } }
+            #expect(pieces.map { text($0) } == ["abc", "def"])
+        }
+
         @Test
         func `each limit holds at its value and fails one byte over`() async throws {
             let head = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"

@@ -11,6 +11,8 @@
             var phase: Phase = .head
 
             var section = Section()
+
+            var piece: [Byte] = []
         }
     }
 
@@ -51,17 +53,17 @@
                     let count = min(remaining, input.count - offset)
                     guard count > 0 else { return .framing(consumed: offset) }
                     phase = count == remaining ? .end(IETF.RFC.`9110`.Message.Trailers()) : .length(remaining - count)
-                    return .body(Self.bytes(input, offset..<offset + count), consumed: offset + count)
+                    return .body(piece(input, offset..<offset + count), consumed: offset + count)
 
                 case .chunkData(let remaining):
                     let count = min(remaining, input.count - offset)
                     guard count > 0 else { return .framing(consumed: offset) }
                     phase = count == remaining ? .chunkEnd : .chunkData(remaining - count)
-                    return .body(Self.bytes(input, offset..<offset + count), consumed: offset + count)
+                    return .body(piece(input, offset..<offset + count), consumed: offset + count)
 
                 case .untilClose:
                     guard offset < input.count else { return .framing(consumed: offset) }
-                    return .body(Self.bytes(input, offset..<input.count), consumed: input.count)
+                    return .body(piece(input, offset..<input.count), consumed: input.count)
 
                 case .chunkEnd:
                     guard offset < input.count else { return .framing(consumed: offset) }
@@ -99,6 +101,13 @@
     }
 
     extension IETF.RFC.`9112`.Message.Frame {
+
+        mutating func piece(_ input: Span<Byte>, _ range: Range<Int>) -> [Byte] {
+            piece.removeAll(keepingCapacity: true)
+            piece.reserveCapacity(range.count)
+            for index in range { piece.append(input[index]) }
+            return piece
+        }
 
         static func bytes(_ input: Span<Byte>, _ range: Range<Int>) -> [Byte] {
             var bytes: [Byte] = []

@@ -10,7 +10,11 @@
 
         @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
-            public init() {}
+            public let targets: IETF.RFC.`9112`.Request.Target.Policy
+
+            public init(targets: IETF.RFC.`9112`.Request.Target.Policy = .rejected) {
+                self.targets = targets
+            }
         }
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
@@ -34,9 +38,12 @@
             let text = Scanning.text(methodToken)
             guard let method = IETF.RFC.`9110`.Method(rawValue: text) else { throw .invalidMethod(text) }
 
-            let target: IETF.RFC.`9112`.Request.Target
+            let token = Scanning.take(&input) { byte in
+                byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
+            }
+            let read: (target: IETF.RFC.`9112`.Request.Target, received: String?)
             do throws(IETF.RFC.`9112`.Request.Target.Failure) {
-                target = try IETF.RFC.`9112`.Request.Target.Coder<Input, Buffer>(method: method).parse(&input)
+                read = try IETF.RFC.`9112`.Request.Target.Coder<Input, Buffer>(method: method, policy: targets).read(token)
             } catch {
                 throw .target(error)
             }
@@ -46,8 +53,9 @@
             do throws(IETF.RFC.`9112`.Version.Error) {
                 return Output(
                     method: method,
-                    target: target,
-                    version: try IETF.RFC.`9112`.Version.Coder<Input, Buffer>().parse(&input)
+                    target: read.target,
+                    version: try IETF.RFC.`9112`.Version.Coder<Input, Buffer>().parse(&input),
+                    received: read.received
                 )
             } catch {
                 throw .version(error)
