@@ -122,7 +122,7 @@
         }
 
         private static func trailer(_ line: [Byte]) -> IETF.RFC.`9110`.Field? {
-            var input = line[...]
+            var input = ArraySlice(line)
             do throws(IETF.RFC.`9112`.Field.Error) {
                 return try IETF.RFC.`9112`.Field.coder.parse(&input)
             } catch {

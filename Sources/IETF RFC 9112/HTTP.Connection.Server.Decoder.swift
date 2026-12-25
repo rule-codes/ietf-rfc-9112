@@ -6,7 +6,7 @@
 
     extension IETF.RFC.`9112`.Connection.Server {
 
-        @frozen public struct Decoder: Sendable {
+        @frozen public struct Decoder {
 
             public private(set) var connection: IETF.RFC.`9112`.Connection.Server
 
