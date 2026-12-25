@@ -98,7 +98,7 @@
 
             let bytes: [Byte]
             do throws(IETF.RFC.`9112`.Message.Error) {
-                guard let found = try frame.head(input, limits: limits) else { return .more(consumed: 0) }
+                guard let found = try frame.head(input, limits: limits, request: true) else { return .more(consumed: 0) }
                 bytes = found
             } catch {
                 throw .message(error)

@@ -41,9 +41,6 @@ extension IETF.RFC.`9112`.Message.Body.Length {
             }
 
             if status.isInformational || status.code == 204 || status.code == 304 {
-                guard transferEncoding == nil else {
-                    throw .transferEncodingWithIncompatibleStatus(status)
-                }
                 self = .none
                 return
             }

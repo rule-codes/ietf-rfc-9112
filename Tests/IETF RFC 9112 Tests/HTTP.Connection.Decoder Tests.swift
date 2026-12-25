@@ -423,6 +423,16 @@
         }
 
         @Test
+        func `a request target over its limit fails before the line ends`() async {
+            var limits = IETF.RFC.`9112`.Message.Limits.default
+            limits.requestTarget = 4
+            let got = await read(Server(limits: limits), bytes("GET /abcd"))
+            #expect(got.error == .message(.requestTargetTooLong(limit: 4)))
+            let met = await read(Server(limits: limits), bytes("GET /abc HTTP/1.1\r\nHost: a\r\n\r\n"))
+            #expect(met.clean)
+        }
+
+        @Test
         func `a large chunked body costs work in proportion to its length`() async throws {
             let chunk = 4_096
             let count = 16 * 1_048_576 / chunk

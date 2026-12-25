@@ -21,6 +21,8 @@ extension IETF.RFC.`9112`.Message {
         public var fieldValue: Cardinal
 
         public var fields: Cardinal
+
+        public var requestTarget: Cardinal
     }
 }
 
@@ -35,7 +37,8 @@ extension IETF.RFC.`9112`.Message.Limits {
             informational: 16,
             fieldName: 65_536,
             fieldValue: 65_536,
-            fields: 65_536
+            fields: 65_536,
+            requestTarget: 65_536
         )
     }
 }

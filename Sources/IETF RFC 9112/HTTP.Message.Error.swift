@@ -21,6 +21,8 @@
 
             case tooManyFields(limit: Cardinal)
 
+            case requestTargetTooLong(limit: Cardinal)
+
             case cut
 
             case request(IETF.RFC.`9112`.Request.Head.Error)

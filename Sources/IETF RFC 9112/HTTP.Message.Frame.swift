@@ -20,12 +20,17 @@
 
         var fresh: Bool { section.index == 0 }
 
-        mutating func head(_ input: Span<Byte>, limits: IETF.RFC.`9112`.Message.Limits) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
+        mutating func head(
+            _ input: Span<Byte>,
+            limits: IETF.RFC.`9112`.Message.Limits,
+            request: Bool = false
+        ) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
             guard
                 let end = try section.end(
                     of: input,
                     first: (limits.startLine, .headSectionTooLong(limit: limits.startLine)),
                     rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection)),
+                    request: request,
                     limits: limits
                 )
             else { return nil }

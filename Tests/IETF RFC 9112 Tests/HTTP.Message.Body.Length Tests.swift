@@ -81,17 +81,13 @@ struct `HTTP.Message.Body.Length Tests` {
     }
 
     @Test
-    func `a transfer coding on a not modified response is rejected`() {
-        let status = IETF.RFC.`9110`.Status(304)
+    func `a transfer coding on a not modified response adds no body`() throws {
         #expect(
-            throws: IETF.RFC.`9112`.Message.Body.Length.Error
-                .transferEncodingWithIncompatibleStatus(status)
-        ) {
             try IETF.RFC.`9112`.Message.Body.Length(
-                .response(status: status, to: .get),
+                .response(status: IETF.RFC.`9110`.Status(304), to: .get),
                 transferEncoding: .chunked
-            )
-        }
+            ) == .none
+        )
     }
 
     @Test

@@ -16,6 +16,10 @@
             var firstEnd = 0
 
             var fieldLine = Line.start
+
+            var targetStart: Int? = nil
+
+            var targetEnded = false
         }
     }
 
@@ -27,12 +31,17 @@
             of input: Span<Byte>,
             first: Bound?,
             rest: Bound,
+            request: Bool = false,
             limits: IETF.RFC.`9112`.Message.Limits
         ) throws(IETF.RFC.`9112`.Message.Error) -> Int? {
             while index < input.count {
                 let byte = input[index].bitPattern
                 guard byte == 0x0D || byte == 0x0A else {
-                    if first == nil || lines > 0 { try field(byte, limits: limits) }
+                    if first == nil || lines > 0 {
+                        try field(byte, limits: limits)
+                    } else if request {
+                        try target(byte, limits: limits)
+                    }
                     index += 1
                     continue
                 }
@@ -61,6 +70,15 @@
             if opening, let first, index - lineStart > Int(clamping: first.limit) { throw first.error }
             if !opening, index - firstEnd > Int(clamping: rest.limit) { throw rest.error }
             return nil
+        }
+
+        private mutating func target(_ byte: UInt8, limits: IETF.RFC.`9112`.Message.Limits) throws(IETF.RFC.`9112`.Message.Error) {
+            guard !targetEnded else { return }
+            if byte == 0x20 {
+                if targetStart == nil { targetStart = index + 1 } else { targetEnded = true }
+            } else if let targetStart, index - targetStart >= Int(clamping: limits.requestTarget) {
+                throw .requestTargetTooLong(limit: limits.requestTarget)
+            }
         }
 
         private mutating func field(_ byte: UInt8, limits: IETF.RFC.`9112`.Message.Limits) throws(IETF.RFC.`9112`.Message.Error) {
