@@ -40,10 +40,18 @@
                 return false
             }
 
-            let afterReturn = input.checkpoint
             guard let second = input.next(), second.bitPattern == 0x0A else {
-                input.seek(to: afterReturn)
-                return true
+                input.seek(to: mark)
+                return false
+            }
+            return true
+        }
+
+        static func crlfTerminator<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> Bool {
+            let mark = input.checkpoint
+            guard input.next()?.bitPattern == 0x0D, input.next()?.bitPattern == 0x0A else {
+                input.seek(to: mark)
+                return false
             }
             return true
         }

@@ -34,7 +34,7 @@
 
             while true {
                 let header = Scanning.text(Scanning.line(&input))
-                guard Scanning.terminator(&input) else { throw .invalidFormat }
+                guard Scanning.crlfTerminator(&input) else { throw .missingCRLF }
 
                 let parts = header.split(separator: ";", maxSplits: 1)
                 guard let sizeText = parts.first.map({ Scanning.trimmed(String($0)) }),
@@ -71,7 +71,7 @@
                     guard let byte = input.next() else { throw .incompleteChunk }
                     data.append(byte)
                 }
-                guard Scanning.terminator(&input) else { throw .missingCRLF }
+                guard Scanning.crlfTerminator(&input) else { throw .missingCRLF }
             }
         }
 

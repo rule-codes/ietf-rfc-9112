@@ -107,6 +107,34 @@
         }
 
         @Test(arguments: [
+            "5\nhello\r\n0\r\n\r\n",
+            "5;a=b\nhello\r\n0\r\n\r\n",
+            "5;a=\"x\ny\"\r\nhello\r\n0\r\n\r\n",
+            "5\r\nhello\n0\r\n\r\n",
+            "5\r\nhello\r\n0\n\r\n",
+            "5\rhello\r\n0\r\n\r\n",
+            "5;a=b\rhello\r\n0\r\n\r\n",
+            "5\r\nhello\r0\r\n\r\n",
+            "5\r\nhello\r\n0\r\r\n",
+        ])
+        func `a chunk line and chunk data end with CRLF alone`(body: String) {
+            var input = bytes(body)[...]
+
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.missingCRLF) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
+        }
+
+        @Test(arguments: ["0\r\nX: y\r\r\n", "0\r\n\r"])
+        func `a bare carriage return ends no trailer line`(body: String) {
+            var input = bytes(body)[...]
+
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.invalidFormat) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
+        }
+
+        @Test(arguments: [
             (";name=\"two words\"", "two words"),
             (";name=\"a;b\"", nil),
             (";name=plain", "plain"),

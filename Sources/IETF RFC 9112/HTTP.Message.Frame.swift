@@ -65,14 +65,10 @@
 
                 case .chunkEnd:
                     guard offset < input.count else { return .framing(consumed: offset) }
-                    if input[offset].bitPattern == 0x0D {
-                        guard offset + 1 < input.count else { return .framing(consumed: offset) }
-                        guard input[offset + 1].bitPattern == 0x0A else { throw .chunked(.missingCRLF) }
-                        offset += 2
-                    } else {
-                        guard input[offset].bitPattern == 0x0A else { throw .chunked(.missingCRLF) }
-                        offset += 1
-                    }
+                    guard input[offset].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
+                    guard offset + 1 < input.count else { return .framing(consumed: offset) }
+                    guard input[offset + 1].bitPattern == 0x0A else { throw .chunked(.missingCRLF) }
+                    offset += 2
                     phase = .chunkLine
 
                 case .chunkLine:
@@ -113,26 +109,21 @@
 
         static func chunk(_ input: Span<Byte>, limit: Cardinal) throws(IETF.RFC.`9112`.Message.Error) -> (size: Int, length: Int)? {
             let bound = Int(clamping: limit)
-            var feed = 0
-            while feed < input.count, input[feed].bitPattern != 0x0A { feed += 1 }
-            guard feed < input.count else {
-                var pending = input.count
-                if let last = input.indices.last, input[last].bitPattern == 0x0D { pending = last }
-                guard pending <= bound else { throw .chunkLineTooLong(limit: limit) }
-                return nil
-            }
-            var end = feed
-            if end > 0, input[end - 1].bitPattern == 0x0D { end -= 1 }
+            var end = 0
+            while end < input.count, input[end].bitPattern != 0x0D, input[end].bitPattern != 0x0A { end += 1 }
             guard end <= bound else { throw .chunkLineTooLong(limit: limit) }
+            guard end < input.count else { return nil }
+            guard input[end].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
+            guard end + 1 < input.count else { return nil }
+            guard input[end + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
             let line = bytes(input, 0..<end)
-            guard !line.contains(where: { $0.bitPattern == 0x0D }) else { throw .bareCarriageReturn }
             let parts = Scanning.text(line).split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false)
             guard let first = parts.first else { throw .chunked(.invalidChunkSize) }
             let text = Scanning.trimmed(String(first))
             guard !text.isEmpty, text.utf8.allSatisfy(Self.hexadecimal), let size = Int(text, radix: 16) else {
                 throw .chunked(.invalidChunkSize)
             }
-            return (size, feed + 1)
+            return (size, end + 2)
         }
 
         static func hexadecimal(_ byte: UInt8) -> Bool {

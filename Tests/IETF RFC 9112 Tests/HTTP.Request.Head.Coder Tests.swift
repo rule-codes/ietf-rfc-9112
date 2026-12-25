@@ -43,6 +43,19 @@
             #expect(try IETF.RFC.`9112`.Request.Head.coder.parse(&input).length == .chunked)
         }
 
+        @Test(arguments: [
+            "GET / HTTP/1.1\rHost: a\r\n\r\n",
+            "GET / HTTP/1.1\r\nHost: a\r\r\n",
+            "GET / HTTP/1.1\r\nHost: a\r\n\r",
+        ])
+        func `a bare carriage return ends no line of a head`(head: String) {
+            var input = bytes(head)[...]
+
+            #expect(throws: IETF.RFC.`9112`.Request.Head.Error.self) {
+                try IETF.RFC.`9112`.Request.Head.coder.parse(&input)
+            }
+        }
+
         @Test
         func `conflicting content lengths are rejected`() {
             var input = bytes("POST / HTTP/1.1\r\nContent-Length: 1, 2\r\n\r\n")[...]

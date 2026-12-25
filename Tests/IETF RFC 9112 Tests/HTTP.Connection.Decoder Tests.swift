@@ -286,6 +286,38 @@
             #expect(text(body) == "abc")
         }
 
+        @Test(
+            arguments: [
+                ("5\nhello\r\n0\r\n\r\n", IETF.RFC.`9112`.Message.Error.chunked(.missingCRLF)),
+                ("5;a=b\nhello\r\n0\r\n\r\n", .chunked(.missingCRLF)),
+                ("5;a=\"x\ny\"\r\nhello\r\n0\r\n\r\n", .chunked(.missingCRLF)),
+                ("5\r\nhello\n0\r\n\r\n", .chunked(.missingCRLF)),
+                ("5\r\nhello\r\n0\n\r\n", .chunked(.missingCRLF)),
+                ("5\rhello\r\n0\r\n\r\n", .bareCarriageReturn),
+                ("5;a=b\rhello\r\n0\r\n\r\n", .bareCarriageReturn),
+                ("5\r\nhello\r0\r\n\r\n", .chunked(.missingCRLF)),
+                ("5\r\nhello\r\n0\r\r\n", .bareCarriageReturn),
+            ]
+        )
+        func `a chunk line and chunk data end with CRLF alone`(body: String, error: IETF.RFC.`9112`.Message.Error) async {
+            let head = "POST /a HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n"
+            for piece in [1, 4096] {
+                let got = await read(Server(), bytes(head + body), piece: piece)
+                #expect(got.error == .message(error), "reads of \(piece)")
+            }
+        }
+
+        @Test
+        func `a trailer field line may end with a line feed alone`() async throws {
+            let head = "POST /a HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n"
+            for piece in [1, 4096] {
+                let got = await read(Server(), bytes(head + "3\r\nabc\r\n0\r\nX: y\n\n"), piece: piece)
+                #expect(got.clean, "reads of \(piece)")
+                let body = got.events.flatMap { event -> [Byte] in if case .body(let some) = event { some } else { [] } }
+                #expect(text(body) == "abc", "reads of \(piece)")
+            }
+        }
+
         @Test
         func `each limit holds at its value and fails one byte over`() async throws {
             let head = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
