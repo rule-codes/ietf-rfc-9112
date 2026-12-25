@@ -56,6 +56,10 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            if let reason = output.reason, reason.bytes.contains(where: { Scanning.isForbidden($0.bitPattern) }) {
+                throw .reason(reason)
+            }
+
             do throws(IETF.RFC.`9112`.Version.Error) {
                 try IETF.RFC.`9112`.Version.Coder<Input, Buffer>().serialize(output.version, into: &buffer)
             } catch {

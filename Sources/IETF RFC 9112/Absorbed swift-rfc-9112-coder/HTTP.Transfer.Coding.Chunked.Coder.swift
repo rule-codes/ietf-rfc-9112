@@ -86,7 +86,9 @@
                 Scanning.append(String(slice.count, radix: 16), to: &buffer)
                 if chunk < output.extensions.count {
                     for element in output.extensions[chunk] {
-                        Scanning.append(element.text, to: &buffer)
+                        let text = element.text
+                        guard !text.utf8.contains(where: Scanning.isForbidden) else { throw .invalidExtension }
+                        Scanning.append(text, to: &buffer)
                     }
                 }
                 buffer.append(contentsOf: Scanning.crlf)
@@ -101,9 +103,11 @@
             buffer.append(contentsOf: Scanning.crlf)
 
             for trailer in output.trailers {
-                Scanning.append(trailer.name.description, to: &buffer)
-                Scanning.append(": ", to: &buffer)
-                trailer.value.serialize(into: &buffer)
+                do throws(IETF.RFC.`9112`.Field.Error) {
+                    try IETF.RFC.`9112`.Field.Coder<Input, Buffer>().serialize(trailer, into: &buffer)
+                } catch {
+                    throw .invalidTrailer
+                }
                 buffer.append(contentsOf: Scanning.crlf)
             }
 

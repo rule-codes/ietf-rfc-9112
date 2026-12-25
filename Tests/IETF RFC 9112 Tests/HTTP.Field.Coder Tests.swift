@@ -88,5 +88,37 @@
                 try IETF.RFC.`9112`.Field.coder.parse(&input)
             }
         }
+
+        @Test(arguments: ["kept\r\nX-Other: marked", "kept\nmarked", "kept\rmarked", "kept\u{0}marked"])
+        func `a value with CR, LF or NUL is not written`(_ value: String) {
+            let field = IETF.RFC.`9110`.Field(name: .host, value: IETF.RFC.`9110`.Field.Value(unchecked: value))
+            var buffer: [Byte] = []
+
+            #expect(throws: IETF.RFC.`9112`.Field.Error.value(value)) {
+                try IETF.RFC.`9112`.Field.coder.serialize(field, into: &buffer)
+            }
+            #expect(buffer.isEmpty)
+        }
+
+        @Test
+        func `a value that is not UTF-8 and holds LF is not written`() {
+            let octets = [Byte(bitPattern: 0xE9), Byte(bitPattern: 0x0A)]
+            let field = IETF.RFC.`9110`.Field(name: .host, value: IETF.RFC.`9110`.Field.Value(unchecked: octets))
+            var buffer: [Byte] = []
+
+            #expect(throws: IETF.RFC.`9112`.Field.Error.self) {
+                try IETF.RFC.`9112`.Field.coder.serialize(field, into: &buffer)
+            }
+        }
+
+        @Test
+        func `a name that is not a token is not written`() {
+            let field = IETF.RFC.`9110`.Field(name: IETF.RFC.`9110`.Field.Name(unchecked: "X\r\nY"), value: IETF.RFC.`9110`.Field.Value(unchecked: "1"))
+            var buffer: [Byte] = []
+
+            #expect(throws: IETF.RFC.`9112`.Field.Error.name(.invalidCharacter(0x0D))) {
+                try IETF.RFC.`9112`.Field.coder.serialize(field, into: &buffer)
+            }
+        }
     }
 #endif

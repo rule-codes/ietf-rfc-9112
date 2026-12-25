@@ -9,5 +9,9 @@ extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
         case incompleteChunk
 
         case missingCRLF
+
+        case invalidExtension
+
+        case invalidTrailer
     }
 }

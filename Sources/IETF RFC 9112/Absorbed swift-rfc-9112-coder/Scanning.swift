@@ -8,6 +8,10 @@
 
         static let crlf: [Byte] = [Byte(bitPattern: 0x0D), Byte(bitPattern: 0x0A)]
 
+        static func isForbidden(_ octet: UInt8) -> Bool {
+            octet == 0x0D || octet == 0x0A || octet == 0x00
+        }
+
         static let space = Byte(bitPattern: 0x20)
 
         static func take<Input: Cursor.`Protocol`<Byte, Never>>(

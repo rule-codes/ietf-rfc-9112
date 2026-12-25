@@ -164,5 +164,24 @@
             #expect(Extension(name: "a", value: "b c").text == ";a=\"b c\"")
             #expect(Extension(name: "a", value: "b;c").text == ";a=\"b;c\"")
         }
+
+        @Test(arguments: ["kept\r\nX-Other: marked", "kept\nmarked", "kept\rmarked", "kept\u{0}marked"])
+        func `a trailer or a chunk extension with CR, LF or NUL is not written`(_ value: String) {
+            let trailer = IETF.RFC.`9110`.Field(name: .etag, value: IETF.RFC.`9110`.Field.Value(unchecked: value))
+            var buffer: [Byte] = []
+
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.invalidTrailer) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.serialize(
+                    .init(data: bytes("data"), extensions: [], trailers: [trailer]),
+                    into: &buffer
+                )
+            }
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.invalidExtension) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.serialize(
+                    .init(data: bytes("data"), extensions: [[.init(name: "note", value: value)]], trailers: []),
+                    into: &buffer
+                )
+            }
+        }
     }
 #endif

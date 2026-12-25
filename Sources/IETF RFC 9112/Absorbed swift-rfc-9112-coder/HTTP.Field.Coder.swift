@@ -56,6 +56,14 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            do throws(IETF.RFC.`9110`.Field.Name.Error) {
+                _ = try IETF.RFC.`9110`.Field.Name(output.name.description)
+            } catch {
+                throw .name(error)
+            }
+            let text = output.value.text
+            guard !text.utf8.contains(where: Scanning.isForbidden) else { throw .value(text) }
+
             Scanning.append(output.name.description, to: &buffer)
             buffer.append(Byte(bitPattern: 0x3A))
             buffer.append(Scanning.space)
