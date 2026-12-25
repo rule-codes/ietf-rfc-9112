@@ -433,6 +433,12 @@
         }
 
         @Test
+        func `a chunk line that starts with no digit fails before it ends`() async {
+            let got = await read(Server(), bytes("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\nxyz"))
+            #expect(got.error == .message(.chunked(.invalidChunkSize)))
+        }
+
+        @Test
         func `a large chunked body costs work in proportion to its length`() async throws {
             let chunk = 4_096
             let count = 16 * 1_048_576 / chunk

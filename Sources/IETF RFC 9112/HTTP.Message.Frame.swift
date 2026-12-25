@@ -125,6 +125,12 @@
 
         static func chunk(_ input: Span<Byte>, limit: Cardinal) throws(IETF.RFC.`9112`.Message.Error) -> (size: Int, length: Int)? {
             let bound = Int(clamping: limit)
+            if !input.isEmpty {
+                let first = input[0].bitPattern
+                guard first == 0x0D || first == 0x0A || Scanning.isHexadecimal(first) else {
+                    throw .chunked(.invalidChunkSize)
+                }
+            }
             var end = 0
             while end < input.count, input[end].bitPattern != 0x0D, input[end].bitPattern != 0x0A { end += 1 }
             guard end <= bound else { throw .chunkLineTooLong(limit: limit) }
