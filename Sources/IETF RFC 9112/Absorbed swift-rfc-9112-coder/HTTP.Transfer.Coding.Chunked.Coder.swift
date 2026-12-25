@@ -4,7 +4,7 @@
     public import Coder
     public import Cursor
     import Parser
-    import IETF_RFC_9110
+    public import IETF_RFC_9110
     import Serializer
 
     extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
@@ -72,28 +72,29 @@
 
             while offset < output.data.endIndex {
                 let end = min(offset + Int(clamping: size.count), output.data.endIndex)
-                let slice = output.data[offset..<end]
-
-                Scanning.append(String(slice.count, radix: 16), to: &buffer)
-                if chunk < output.extensions.count {
-                    for element in output.extensions[chunk] {
-                        let text = element.text
-                        guard !text.utf8.contains(where: Scanning.isForbidden) else { throw .invalidExtension }
-                        Scanning.append(text, to: &buffer)
-                    }
-                }
-                buffer.append(contentsOf: Scanning.crlf)
-                buffer.append(contentsOf: slice)
-                buffer.append(contentsOf: Scanning.crlf)
+                let extensions = chunk < output.extensions.count ? output.extensions[chunk] : []
+                try Self.append(output.data[offset..<end], extensions: extensions, to: &buffer)
 
                 offset = end
                 chunk += 1
             }
 
+            try serialize(last: output.trailers, into: &buffer)
+        }
+
+        public borrowing func serialize(chunk data: [Byte], into buffer: inout Buffer) throws(Failure) {
+            guard !data.isEmpty else { return }
+            try Self.append(data[...], extensions: [], to: &buffer)
+        }
+
+        public borrowing func serialize(
+            last trailers: some Swift.Sequence<IETF.RFC.`9110`.Field>,
+            into buffer: inout Buffer
+        ) throws(Failure) {
             Scanning.append("0", to: &buffer)
             buffer.append(contentsOf: Scanning.crlf)
 
-            for trailer in output.trailers {
+            for trailer in trailers {
                 do throws(IETF.RFC.`9112`.Field.Error) {
                     try IETF.RFC.`9112`.Field.Coder<Input, Buffer>().serialize(trailer, into: &buffer)
                 } catch {
@@ -102,6 +103,22 @@
                 buffer.append(contentsOf: Scanning.crlf)
             }
 
+            buffer.append(contentsOf: Scanning.crlf)
+        }
+
+        private static func append(
+            _ data: ArraySlice<Byte>,
+            extensions: [IETF.RFC.`9112`.Transfer.Coding.Chunked.Extension],
+            to buffer: inout Buffer
+        ) throws(Failure) {
+            Scanning.append(String(data.count, radix: 16), to: &buffer)
+            for element in extensions {
+                let text = element.text
+                guard !text.utf8.contains(where: Scanning.isForbidden) else { throw .invalidExtension }
+                Scanning.append(text, to: &buffer)
+            }
+            buffer.append(contentsOf: Scanning.crlf)
+            buffer.append(contentsOf: data)
             buffer.append(contentsOf: Scanning.crlf)
         }
 

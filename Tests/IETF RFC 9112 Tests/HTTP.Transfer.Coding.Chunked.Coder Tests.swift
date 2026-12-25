@@ -77,6 +77,24 @@
         }
 
         @Test
+        func `a body written piece by piece reads back with its trailers, and an empty piece writes nothing`() throws {
+            let coder = IETF.RFC.`9112`.Transfer.Coding.Chunked.coder
+            let trailer = IETF.RFC.`9110`.Field(name: .init(unchecked: "Expires"), value: .init(unchecked: "soon"))
+
+            var buffer: [Byte] = []
+            try coder.serialize(chunk: bytes("hel"), into: &buffer)
+            try coder.serialize(chunk: [], into: &buffer)
+            try coder.serialize(chunk: bytes("lo"), into: &buffer)
+            try coder.serialize(last: [trailer], into: &buffer)
+
+            #expect(text(buffer) == "3\r\nhel\r\n2\r\nlo\r\n0\r\nExpires: soon\r\n\r\n")
+            var input = buffer[...]
+            let result = try coder.parse(&input)
+            #expect(text(result.data) == "hello")
+            #expect(result.trailers == [trailer])
+        }
+
+        @Test
         func `a chunk size of zero cannot be built`() {
             #expect(IETF.RFC.`9112`.Transfer.Coding.Chunked.Size(Cardinal.zero) == nil)
         }
