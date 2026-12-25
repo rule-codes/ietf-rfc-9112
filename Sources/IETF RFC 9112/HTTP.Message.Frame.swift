@@ -25,7 +25,8 @@
                 let end = try section.end(
                     of: input,
                     first: (limits.startLine, .headSectionTooLong(limit: limits.startLine)),
-                    rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection))
+                    rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection)),
+                    limits: limits
                 )
             else { return nil }
             return Self.bytes(input, 0..<end)
@@ -86,7 +87,8 @@
                         let end = try section.end(
                             of: rest,
                             first: nil,
-                            rest: (limits.trailerSection, .trailerSectionTooLong(limit: limits.trailerSection))
+                            rest: (limits.trailerSection, .trailerSectionTooLong(limit: limits.trailerSection)),
+                            limits: limits
                         )
                     else { return .framing(consumed: offset) }
                     let trailers = try Self.trailers(Self.bytes(rest, 0..<end), policy: policy)

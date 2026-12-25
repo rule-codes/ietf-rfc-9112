@@ -392,6 +392,37 @@
         }
 
         @Test
+        func `the field limits hold at their value and fail one byte over`() async {
+            let chunked = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n"
+            let head = bytes(chunked + "X-Long-Trailer-Name:   abcdefghijklmnopqrstuvwxyz\r\nb: c\r\n\r\n")
+            let cases: [(WritableKeyPath<IETF.RFC.`9112`.Message.Limits, Cardinal>, Int, (Cardinal) -> IETF.RFC.`9112`.Message.Error)] = [
+                (\.fieldName, 19, { .fieldNameTooLong(limit: $0) }),
+                (\.fieldValue, 26, { .fieldValueTooLong(limit: $0) }),
+                (\.fields, 2, { .tooManyFields(limit: $0) }),
+            ]
+            for (path, value, failure) in cases {
+                let error = failure(Cardinal(UInt(value - 1)))
+                for piece in [1, 4096] {
+                    var limits = IETF.RFC.`9112`.Message.Limits.default
+                    limits[keyPath: path] = Cardinal(UInt(value))
+                    let met = await read(client(expecting: .get, limits: limits), head, piece: piece)
+                    #expect(met.clean, "\(error) at its value, reads of \(piece)")
+                    limits[keyPath: path] = Cardinal(UInt(value - 1))
+                    let exceeded = await read(client(expecting: .get, limits: limits), head, piece: piece)
+                    #expect(exceeded.error == .message(error), "\(error) one byte over, reads of \(piece)")
+                }
+            }
+        }
+
+        @Test
+        func `a field line over its limit fails before the line ends`() async {
+            var limits = IETF.RFC.`9112`.Message.Limits.default
+            limits.fieldValue = 4
+            let got = await read(Server(limits: limits), bytes("GET / HTTP/1.1\r\nHost: abcde"))
+            #expect(got.error == .message(.fieldValueTooLong(limit: 4)))
+        }
+
+        @Test
         func `a large chunked body costs work in proportion to its length`() async throws {
             let chunk = 4_096
             let count = 16 * 1_048_576 / chunk

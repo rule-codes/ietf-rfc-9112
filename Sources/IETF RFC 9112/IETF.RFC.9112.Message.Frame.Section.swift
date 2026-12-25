@@ -14,6 +14,8 @@
             var lines = 0
 
             var firstEnd = 0
+
+            var fieldLine = Line.start
         }
     }
 
@@ -21,10 +23,16 @@
 
         typealias Bound = (limit: Cardinal, error: IETF.RFC.`9112`.Message.Error)
 
-        mutating func end(of input: Span<Byte>, first: Bound?, rest: Bound) throws(IETF.RFC.`9112`.Message.Error) -> Int? {
+        mutating func end(
+            of input: Span<Byte>,
+            first: Bound?,
+            rest: Bound,
+            limits: IETF.RFC.`9112`.Message.Limits
+        ) throws(IETF.RFC.`9112`.Message.Error) -> Int? {
             while index < input.count {
                 let byte = input[index].bitPattern
                 guard byte == 0x0D || byte == 0x0A else {
+                    if first == nil || lines > 0 { try field(byte, limits: limits) }
                     index += 1
                     continue
                 }
@@ -47,11 +55,40 @@
                 }
                 lines += 1
                 lineStart = index
+                fieldLine = .start
             }
             let opening = first != nil && lines == 0
             if opening, let first, index - lineStart > Int(clamping: first.limit) { throw first.error }
             if !opening, index - firstEnd > Int(clamping: rest.limit) { throw rest.error }
             return nil
+        }
+
+        private mutating func field(_ byte: UInt8, limits: IETF.RFC.`9112`.Message.Limits) throws(IETF.RFC.`9112`.Message.Error) {
+            let blank = byte == 0x20 || byte == 0x09
+            switch fieldLine {
+            case .start:
+                let before = firstEnd > 0 ? lines - 1 : lines
+                guard before < Int(clamping: limits.fields) else { throw .tooManyFields(limit: limits.fields) }
+                fieldLine = blank ? .blank : .name
+                if !blank { try field(byte, limits: limits) }
+
+            case .name:
+                if byte == 0x3A {
+                    fieldLine = .blank
+                } else if index - lineStart >= Int(clamping: limits.fieldName) {
+                    throw .fieldNameTooLong(limit: limits.fieldName)
+                }
+
+            case .blank:
+                guard !blank else { return }
+                fieldLine = .value(from: index)
+                try field(byte, limits: limits)
+
+            case .value(let start):
+                guard index - start < Int(clamping: limits.fieldValue) else {
+                    throw .fieldValueTooLong(limit: limits.fieldValue)
+                }
+            }
         }
     }
 #endif
