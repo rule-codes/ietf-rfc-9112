@@ -18,4 +18,5 @@ jobs:
     name: fuzz
     uses: rule-codes/.github/.github/workflows/fuzz.yml@main
     with:
-      processor-hours: ${{ inputs.processor-hours }}
+      # A dispatch gives a number as text, which a number input of the called workflow refuses.
+      processor-hours: ${{ fromJSON(inputs.processor-hours) }}
