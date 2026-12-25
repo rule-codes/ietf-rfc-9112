@@ -1,5 +1,4 @@
 import Cardinal
-import IETF_RFC_9110
 import IETF_RFC_9112
 import Testing
 
@@ -22,7 +21,7 @@ struct `HTTP.Message.Sink Tests` {
     func `a request is written from its text as given`() {
         var sink = Text()
 
-        sink.requestLine(method: "get", target: "/a b", version: http10)
+        sink.requestLine(method: "get", target: "/a b", version: (1, 0))
         sink.fieldLine(name: "Host", value: " a ")
         sink.endOfFields()
 
@@ -30,12 +29,12 @@ struct `HTTP.Message.Sink Tests` {
     }
 
     @Test
-    func `a status line holds its code and reason`() throws {
+    func `a status line holds its code and reason`() {
         var sink = Text()
 
-        sink.statusLine(version: try .init(major: 2, minor: 0), status: .init(999), reason: "")
+        sink.statusLine(version: (12, 0), code: 999, reason: "")
 
-        #expect(sink.text == "HTTP/2.0 999 \r\n")
+        #expect(sink.text == "HTTP/12.0 999 \r\n")
     }
 
     @Test

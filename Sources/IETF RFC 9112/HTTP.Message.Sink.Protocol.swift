@@ -1,5 +1,4 @@
 public import Cardinal
-public import IETF_RFC_9110
 
 extension IETF.RFC.`9112`.Message.Sink {
     public protocol `Protocol` {
@@ -10,7 +9,7 @@ extension IETF.RFC.`9112`.Message.Sink {
 }
 
 extension IETF.RFC.`9112`.Message.Sink.`Protocol` {
-    public mutating func requestLine(method: String, target: String, version: IETF.RFC.`9110`.Version) {
+    public mutating func requestLine(method: String, target: String, version: (major: Int, minor: Int)) {
         write(text: method)
         write(literal: " ")
         write(text: target)
@@ -19,10 +18,10 @@ extension IETF.RFC.`9112`.Message.Sink.`Protocol` {
         write(literal: "\r\n")
     }
 
-    public mutating func statusLine(version: IETF.RFC.`9110`.Version, status: IETF.RFC.`9110`.Status, reason: String) {
+    public mutating func statusLine(version: (major: Int, minor: Int), code: some BinaryInteger, reason: String) {
         write(version: version)
         write(literal: " ")
-        write(text: String(status.code))
+        write(text: String(code))
         write(literal: " ")
         write(text: reason)
         write(literal: "\r\n")
@@ -52,7 +51,7 @@ extension IETF.RFC.`9112`.Message.Sink.`Protocol` {
         write(literal: "0\r\n")
     }
 
-    private mutating func write(version: IETF.RFC.`9110`.Version) {
+    private mutating func write(version: (major: Int, minor: Int)) {
         switch (version.major, version.minor) {
         case (1, 0): write(literal: "HTTP/1.0")
         case (1, 1): write(literal: "HTTP/1.1")
