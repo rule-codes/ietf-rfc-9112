@@ -15,12 +15,20 @@
             guard !values.isEmpty else { return nil }
 
             let combined = values.map(\.text).joined(separator: ", ")
+            guard isTokenList(combined) else { throw .transferEncoding(combined) }
             var input = ArraySlice([Byte](utf8: combined))
 
             do throws(IETF.RFC.`9112`.Transfer.Encoding.Error) {
                 return try IETF.RFC.`9112`.Transfer.Encoding.coder.parse(&input)
             } catch {
                 throw .transferEncoding(combined)
+            }
+        }
+
+        private static func isTokenList(_ text: String) -> Bool {
+            text.utf8.split(separator: UInt8(ascii: ",")).allSatisfy { element in
+                let isBlank: (UInt8) -> Bool = { $0 == 0x20 || $0 == 0x09 }
+                return element.drop(while: isBlank).reversed().drop(while: isBlank).allSatisfy(IETF.RFC.`9110`.Token.isTchar)
             }
         }
 

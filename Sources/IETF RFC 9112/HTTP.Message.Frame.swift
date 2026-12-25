@@ -116,21 +116,8 @@
             guard input[end].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
             guard end + 1 < input.count else { return nil }
             guard input[end + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
-            let line = bytes(input, 0..<end)
-            let parts = Scanning.text(line).split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false)
-            guard let first = parts.first else { throw .chunked(.invalidChunkSize) }
-            let text = Scanning.trimmed(String(first))
-            guard !text.isEmpty, text.utf8.allSatisfy(Self.hexadecimal), let size = Int(text, radix: 16) else {
-                throw .chunked(.invalidChunkSize)
-            }
+            guard let size = Scanning.chunkSize(bytes(input, 0..<end)) else { throw .chunked(.invalidChunkSize) }
             return (size, end + 2)
-        }
-
-        static func hexadecimal(_ byte: UInt8) -> Bool {
-            switch byte {
-            case 0x30...0x39, 0x41...0x46, 0x61...0x66: true
-            default: false
-            }
         }
 
         static func trailers(

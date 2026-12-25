@@ -56,6 +56,24 @@
             }
         }
 
+        @Test(arguments: ["chunked identity", "chunked;a=b", "chunked\u{B}, identity", "chunked, x/y"])
+        func `a transfer coding list that is not tokens between commas is refused`(value: String) {
+            var input = bytes("POST / HTTP/1.1\r\nTransfer-Encoding: \(value)\r\n\r\n")[...]
+
+            #expect(throws: IETF.RFC.`9112`.Request.Head.Error.transferEncoding(value)) {
+                try IETF.RFC.`9112`.Request.Head.coder.parse(&input)
+            }
+        }
+
+        @Test
+        func `an HTTP 1.0 request with a transfer coding has faulty framing`() {
+            var input = bytes("POST / HTTP/1.0\r\nTransfer-Encoding: chunked\r\n\r\n")[...]
+
+            #expect(throws: IETF.RFC.`9112`.Request.Head.Error.length(.transferEncodingBeforeChunkedVersion)) {
+                try IETF.RFC.`9112`.Request.Head.coder.parse(&input)
+            }
+        }
+
         @Test
         func `conflicting content lengths are rejected`() {
             var input = bytes("POST / HTTP/1.1\r\nContent-Length: 1, 2\r\n\r\n")[...]

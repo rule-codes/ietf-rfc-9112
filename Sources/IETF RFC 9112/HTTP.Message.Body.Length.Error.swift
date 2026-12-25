@@ -13,6 +13,8 @@ extension IETF.RFC.`9112`.Message.Body.Length {
         case chunkedAppliedMultipleTimes
 
         case transferEncodingWithoutChunked
+
+        case transferEncodingBeforeChunkedVersion
     }
 }
 

@@ -297,6 +297,9 @@
                 ("5;a=b\rhello\r\n0\r\n\r\n", .bareCarriageReturn),
                 ("5\r\nhello\r0\r\n\r\n", .chunked(.missingCRLF)),
                 ("5\r\nhello\r\n0\r\r\n", .bareCarriageReturn),
+                (" 5\r\nhello\r\n0\r\n\r\n", .chunked(.invalidChunkSize)),
+                ("5 \r\nhello\r\n0\r\n\r\n", .chunked(.invalidChunkSize)),
+                ("10000000000000000\r\n", .chunked(.invalidChunkSize)),
             ]
         )
         func `a chunk line and chunk data end with CRLF alone`(body: String, error: IETF.RFC.`9112`.Message.Error) async {
@@ -305,6 +308,13 @@
                 let got = await read(Server(), bytes(head + body), piece: piece)
                 #expect(got.error == .message(error), "reads of \(piece)")
             }
+        }
+
+        @Test(arguments: ["5;a=b", "5 ;a=b", "5;\u{301}x", "5;x=\"\u{FF}\""])
+        func `a chunk extension is passed over, octet for octet`(line: String) async {
+            let head = "POST /a HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n"
+            let got = await read(Server(), bytes(head + line + "\r\nhello\r\n0\r\n\r\n"))
+            #expect(got.clean)
         }
 
         @Test

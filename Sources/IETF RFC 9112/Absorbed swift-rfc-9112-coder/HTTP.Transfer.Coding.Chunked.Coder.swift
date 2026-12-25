@@ -33,22 +33,13 @@
             var trailers: [IETF.RFC.`9110`.Field] = []
 
             while true {
-                let header = Scanning.text(Scanning.line(&input))
+                let header = Scanning.line(&input)
                 guard Scanning.crlfTerminator(&input) else { throw .missingCRLF }
+                guard let count = Scanning.chunkSize(header) else { throw .invalidChunkSize }
 
-                let parts = header.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false)
-                guard let sizeText = parts.first.map({ Scanning.trimmed(String($0)) }),
-                    !sizeText.isEmpty,
-                    sizeText.utf8.allSatisfy(Self.isHexadecimal),
-                    let count = Int(sizeText, radix: 16)
-                else {
-                    throw .invalidChunkSize
-                }
-
-                let chunkExtensions =
-                    parts.count > 1
-                    ? IETF.RFC.`9112`.Transfer.Coding.Chunked.Extension.list(in: String(parts[1]))
-                    : []
+                let chunkExtensions = IETF.RFC.`9112`.Transfer.Coding.Chunked.Extension.list(
+                    in: Scanning.text(Array(header.drop { $0.bitPattern != 0x3B }.dropFirst()))
+                )
 
                 guard count > 0 else {
                     if !chunkExtensions.isEmpty { extensions.append(chunkExtensions) }
@@ -112,13 +103,6 @@
             }
 
             buffer.append(contentsOf: Scanning.crlf)
-        }
-
-        private static func isHexadecimal(_ byte: UInt8) -> Bool {
-            switch byte {
-            case 0x30...0x39, 0x41...0x46, 0x61...0x66: true
-            default: false
-            }
         }
 
         private static func trailer(_ line: [Byte]) -> IETF.RFC.`9110`.Field? {

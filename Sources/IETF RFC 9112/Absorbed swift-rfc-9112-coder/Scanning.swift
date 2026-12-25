@@ -14,6 +14,22 @@
 
         static let space = Byte(bitPattern: 0x20)
 
+        static func isHexadecimal(_ octet: UInt8) -> Bool {
+            switch octet {
+            case 0x30...0x39, 0x41...0x46, 0x61...0x66: true
+            default: false
+            }
+        }
+
+        static func chunkSize(_ line: [Byte]) -> Int? {
+            var digits = line.prefix { $0.bitPattern != 0x3B }.map(\.bitPattern)
+            if digits.count < line.count {
+                while digits.last == 0x20 || digits.last == 0x09 { digits.removeLast() }
+            }
+            guard !digits.isEmpty, digits.allSatisfy(isHexadecimal) else { return nil }
+            return Int(String(decoding: digits, as: UTF8.self), radix: 16)
+        }
+
         static func take<Input: Cursor.`Protocol`<Byte, Never>>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool

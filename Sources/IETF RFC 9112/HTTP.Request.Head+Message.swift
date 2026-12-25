@@ -17,6 +17,10 @@
                 throw Error(error)
             }
 
+            guard transferEncoding == nil || line.version >= IETF.RFC.`9112`.Version.value else {
+                throw .length(.transferEncodingBeforeChunkedVersion)
+            }
+
             let length: IETF.RFC.`9112`.Message.Body.Length
             do throws(IETF.RFC.`9112`.Message.Body.Length.Error) {
                 length = try IETF.RFC.`9112`.Message.Body.Length(
