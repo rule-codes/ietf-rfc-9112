@@ -21,28 +21,64 @@
             }
         }
 
-        static func chunkSize(_ line: [Byte]) -> Int? {
-            var digits = line.prefix { $0.bitPattern != 0x3B }.map(\.bitPattern)
-            if digits.count < line.count {
-                while digits.last == 0x20 || digits.last == 0x09 { digits.removeLast() }
+        static func chunkSize(_ line: Span<Byte>) -> Int? {
+            var end = 0
+            while end < line.count, line[end].bitPattern != 0x3B { end += 1 }
+            if end < line.count {
+                while end > 0, line[end - 1].bitPattern == 0x20 || line[end - 1].bitPattern == 0x09 { end -= 1 }
             }
-            guard !digits.isEmpty, digits.allSatisfy(isHexadecimal) else { return nil }
-            return Int(String(decoding: digits, as: UTF8.self), radix: 16)
+            guard end > 0 else { return nil }
+            var size = 0
+            for index in 0..<end {
+                let octet = line[index].bitPattern
+                guard isHexadecimal(octet) else { return nil }
+                let digit = octet <= 0x39 ? octet - 0x30 : (octet | 0x20) - 0x61 + 10
+                let (shifted, shiftedPast) = size.multipliedReportingOverflow(by: 16)
+                let (next, addedPast) = shifted.addingReportingOverflow(Int(digit))
+                guard !shiftedPast, !addedPast else { return nil }
+                size = next
+            }
+            return size
         }
 
         static func take<Input: Cursor.`Protocol`<Byte, Never>>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool
         ) -> [Byte] {
+            let count = count(&input, while: predicate)
             var bytes: [Byte] = []
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), predicate(byte) else {
-                    input.seek(to: mark)
-                    return bytes
-                }
+            bytes.reserveCapacity(count)
+            for _ in 0..<count {
+                guard let byte = input.next() else { break }
                 bytes.append(byte)
             }
+            return bytes
+        }
+
+        static func takeText<Input: Cursor.`Protocol`<Byte, Never>>(
+            _ input: inout Input,
+            while predicate: (Byte) -> Bool
+        ) -> String {
+            let count = count(&input, while: predicate)
+            return String(unsafeUninitializedCapacity: count) { buffer in
+                var index = 0
+                while index < count, let byte = input.next() {
+                    unsafe buffer[index] = byte.bitPattern
+                    index += 1
+                }
+                return index
+            }
+        }
+
+        private static func count<Input: Cursor.`Protocol`<Byte, Never>>(
+            _ input: inout Input,
+            while predicate: (Byte) -> Bool
+        ) -> Int {
+            let mark = input.checkpoint
+            var count = 0
+            while let byte = input.next(), predicate(byte) { count += 1 }
+            input.seek(to: mark)
+            return count
         }
 
         static func line<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> [Byte] {
@@ -84,8 +120,17 @@
             buffer.append(contentsOf: text.utf8.lazy.map(Byte.init(bitPattern:)))
         }
 
+        static func isWhitespace(_ byte: Byte) -> Bool {
+            byte.bitPattern == 0x20 || byte.bitPattern == 0x09
+        }
+
+        static func trim(_ bytes: inout [Byte]) {
+            while let last = bytes.last, isWhitespace(last) { bytes.removeLast() }
+            let leading = bytes.prefix(while: isWhitespace).count
+            if leading > 0 { bytes.removeFirst(leading) }
+        }
+
         static func trimmed(_ bytes: [Byte]) -> ArraySlice<Byte> {
-            let isWhitespace: (Byte) -> Bool = { $0.bitPattern == 0x20 || $0.bitPattern == 0x09 }
             guard
                 let first = bytes.firstIndex(where: { !isWhitespace($0) }),
                 let last = bytes.lastIndex(where: { !isWhitespace($0) })

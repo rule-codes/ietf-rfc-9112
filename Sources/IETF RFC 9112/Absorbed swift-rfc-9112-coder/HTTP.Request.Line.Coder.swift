@@ -27,15 +27,14 @@
         public typealias Failure = IETF.RFC.`9112`.Request.Line.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-            let methodToken = Scanning.take(&input) { byte in
+            let text = Scanning.takeText(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
-            guard !methodToken.isEmpty else { throw .emptyMethod }
+            guard !text.isEmpty else { throw .emptyMethod }
             guard let separator = input.next(), separator == Scanning.space else {
                 throw .expectedSpace
             }
 
-            let text = Scanning.text(methodToken)
             guard let method = IETF.RFC.`9110`.Method(rawValue: text) else { throw .invalidMethod(text) }
 
             let token = Scanning.take(&input) { byte in

@@ -23,10 +23,10 @@
         public typealias Failure = IETF.RFC.`9112`.Version.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> IETF.RFC.`9110`.Version {
-            let token = Scanning.take(&input) { byte in
+            let token = Scanning.takeText(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
-            return try IETF.RFC.`9112`.Version.number(Scanning.text(token))
+            return try IETF.RFC.`9112`.Version.number(token)
         }
 
         public borrowing func serialize(
@@ -40,6 +40,8 @@
     extension IETF.RFC.`9112`.Version {
 
         static func number(_ text: String) throws(Error) -> IETF.RFC.`9110`.Version {
+            if let version = plain(text) { return version }
+
             let parts = text.split(separator: "/", omittingEmptySubsequences: false)
             guard parts.count == 2 else { throw .format(text) }
             guard parts[0] == "HTTP" else { throw .name(String(parts[0])) }
@@ -58,6 +60,24 @@
                 return try IETF.RFC.`9110`.Version(major: major, minor: minor)
             } catch {
                 throw .number(String(parts[1]))
+            }
+        }
+
+        private static func plain(_ text: String) -> IETF.RFC.`9110`.Version? {
+            var units = text.utf8.makeIterator()
+            for expected in "HTTP/".utf8 {
+                guard units.next() == expected else { return nil }
+            }
+            guard
+                let major = units.next(), (0x30...0x39).contains(major),
+                units.next() == 0x2E,
+                let minor = units.next(), (0x30...0x39).contains(minor),
+                units.next() == nil
+            else { return nil }
+            do throws(IETF.RFC.`9110`.Version.Error) {
+                return try IETF.RFC.`9110`.Version(major: UInt(major - 0x30), minor: UInt(minor - 0x30))
+            } catch {
+                return nil
             }
         }
     }

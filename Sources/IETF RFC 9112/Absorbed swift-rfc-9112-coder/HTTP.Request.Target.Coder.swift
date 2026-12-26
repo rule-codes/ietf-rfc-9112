@@ -81,22 +81,22 @@
                 return
             }
 
-            let components = text.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+            let mark = text.firstIndex(of: "?")
 
             let path: IETF.RFC.`3986`.URI.Path
             do throws(IETF.RFC.`3986`.URI.Path.Error) {
-                path = try IETF.RFC.`3986`.URI.Path(String(components[0]))
+                path = try IETF.RFC.`3986`.URI.Path(mark.map { String(text[..<$0]) } ?? text)
             } catch {
                 throw .path
             }
 
-            guard components.count == 2 else {
+            guard let mark else {
                 self = .origin(path: path, query: nil)
                 return
             }
 
             do throws(IETF.RFC.`3986`.URI.Query.Error) {
-                self = .origin(path: path, query: try IETF.RFC.`3986`.URI.Query(String(components[1])))
+                self = .origin(path: path, query: try IETF.RFC.`3986`.URI.Query(String(text[text.index(after: mark)...])))
             } catch {
                 throw .query
             }
@@ -116,14 +116,22 @@
                 return text
             }
 
+            func isEscaped(_ unit: UInt8) -> Bool {
+                switch unit {
+                case 0x22, 0x3C, 0x3E, 0x5B...0x5E, 0x60, 0x7B...0x7D: true
+                default: false
+                }
+            }
+            guard units[start...].contains(where: isEscaped) else { return text }
+
             var encoded = [UInt8](units[..<start])
             for unit in units[start...] {
-                switch unit {
-                case 0x22, 0x3C, 0x3E, 0x5B...0x5E, 0x60, 0x7B...0x7D:
+                switch isEscaped(unit) {
+                case true:
                     let digits: [UInt8] = Array("0123456789ABCDEF".utf8)
                     encoded += [0x25, digits[Int(unit >> 4)], digits[Int(unit & 0x0F)]]
 
-                default:
+                case false:
                     encoded.append(unit)
                 }
             }

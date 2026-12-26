@@ -48,6 +48,7 @@
                 if Scanning.terminator(&input) { break }
                 input.seek(to: mark)
 
+                if fields.isEmpty { fields.reserveCapacity(8) }
                 do throws(IETF.RFC.`9112`.Field.Error) {
                     fields.append(
                         try IETF.RFC.`9112`.Field.Coder<Input, Buffer>(policy: policy).parse(&input)

@@ -32,11 +32,10 @@
 
             guard let space = input.next(), space == Scanning.space else { throw .expectedSpace }
 
-            let codeToken = Scanning.take(&input) { byte in
+            let codeText = Scanning.takeText(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
-            let codeText = Scanning.text(codeToken)
-            guard codeToken.count == 3, let code = Int(codeText) else {
+            guard codeText.utf8.count == 3, let code = Int(codeText) else {
                 throw .status(codeText)
             }
             guard (100...599).contains(code) else { throw .statusOutOfRange(code) }

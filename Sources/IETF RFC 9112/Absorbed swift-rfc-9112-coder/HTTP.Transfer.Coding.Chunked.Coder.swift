@@ -35,7 +35,7 @@
             while true {
                 let header = Scanning.line(&input)
                 guard Scanning.crlfTerminator(&input) else { throw .missingCRLF }
-                guard let count = Scanning.chunkSize(header) else { throw .invalidChunkSize }
+                guard let count = Scanning.chunkSize(header.span) else { throw .invalidChunkSize }
 
                 let chunkExtensions = IETF.RFC.`9112`.Transfer.Coding.Chunked.Extension.list(
                     in: Scanning.text(Array(header.drop { $0.bitPattern != 0x3B }.dropFirst()))

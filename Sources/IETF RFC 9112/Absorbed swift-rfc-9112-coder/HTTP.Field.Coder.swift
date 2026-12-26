@@ -27,23 +27,24 @@
         public typealias Failure = IETF.RFC.`9112`.Field.Error
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-            let nameBytes = Scanning.take(&input) { byte in
+            let nameText = Scanning.takeText(&input) { byte in
                 byte.bitPattern != 0x3A && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
             guard let colon = input.next(), colon.bitPattern == 0x3A else {
                 throw .missingColon
             }
-            guard !nameBytes.isEmpty else { throw .emptyName }
-            guard let last = nameBytes.last, last.bitPattern != 0x20, last.bitPattern != 0x09 else {
+            guard !nameText.isEmpty else { throw .emptyName }
+            guard let last = nameText.utf8.last, last != 0x20, last != 0x09 else {
                 throw .whitespaceBeforeColon
             }
 
-            var value = Array(Scanning.trimmed(Scanning.line(&input)))
+            var value = Scanning.line(&input)
+            Scanning.trim(&value)
             try fold(&input, into: &value)
 
             let name: IETF.RFC.`9110`.Field.Name
             do throws(IETF.RFC.`9110`.Field.Name.Error) {
-                name = try IETF.RFC.`9110`.Field.Name(Scanning.text(nameBytes))
+                name = try IETF.RFC.`9110`.Field.Name(nameText)
             } catch {
                 throw .name(error)
             }

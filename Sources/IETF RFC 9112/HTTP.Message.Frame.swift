@@ -138,7 +138,7 @@
             guard input[end].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
             guard end + 1 < input.count else { return nil }
             guard input[end + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
-            guard let size = Scanning.chunkSize(bytes(input, 0..<end)) else { throw .chunked(.invalidChunkSize) }
+            guard let size = Scanning.chunkSize(input.extracting(0..<end)) else { throw .chunked(.invalidChunkSize) }
             return (size, end + 2)
         }
 
@@ -149,6 +149,7 @@
             var input = ArraySlice(bytes)
             var fields: [IETF.RFC.`9110`.Field] = []
             while !Scanning.terminator(&input) {
+                if fields.isEmpty { fields.reserveCapacity(8) }
                 do throws(IETF.RFC.`9112`.Field.Error) {
                     fields.append(try IETF.RFC.`9112`.Field.Coder<ArraySlice<Byte>, [Byte]>(policy: policy).parse(&input))
                 } catch {
