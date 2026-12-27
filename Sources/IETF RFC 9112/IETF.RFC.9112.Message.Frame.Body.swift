@@ -1,13 +1,15 @@
 #if Coder
+    import Cardinal
+
     extension IETF.RFC.`9112`.Message.Frame {
 
         enum Body {
 
-            case length(Int)
+            case length(Cardinal)
 
             case chunkLine
 
-            case chunkData(Int)
+            case chunkData(Cardinal)
 
             case chunkEnd
 

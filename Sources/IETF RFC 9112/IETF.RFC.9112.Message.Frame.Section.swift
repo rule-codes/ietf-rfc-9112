@@ -53,15 +53,15 @@
                     guard index + 1 < input.count else { break }
                     guard input[index + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
                 }
-                let length = index - lineStart
+                let length = index &- lineStart
                 let opening = first != nil && lines == 0
                 if opening, let first, length > Int(clamping: first.limit) { throw first.error }
                 if byte == 0x0D { index += 1 }
                 index += 1
                 if opening { firstEnd = index }
                 if !opening && length == 0 {
-                    guard index - firstEnd <= Int(clamping: rest.limit) else { throw rest.error }
-                    let head = input.extracting(first: index)
+                    guard index &- firstEnd <= Int(clamping: rest.limit) else { throw rest.error }
+                    let head = input.extracting(first: Cardinal(index.magnitude))
                     var bytes: [Byte] = []
                     bytes.reserveCapacity(head.count)
                     for index in head.indices { bytes.append(head[index]) }
@@ -73,8 +73,8 @@
                 fieldLine = .start
             }
             let opening = first != nil && lines == 0
-            if opening, let first, index - lineStart > Int(clamping: first.limit) { throw first.error }
-            if !opening, index - firstEnd > Int(clamping: rest.limit) { throw rest.error }
+            if opening, let first, index &- lineStart > Int(clamping: first.limit) { throw first.error }
+            if !opening, index &- firstEnd > Int(clamping: rest.limit) { throw rest.error }
             return nil
         }
 
@@ -82,7 +82,7 @@
             if byte == 0x20 {
                 spaces += 1
                 targetStart = index + 1
-            } else if spaces == 1, index - targetStart >= Int(clamping: limits.requestTarget) {
+            } else if spaces == 1, index &- targetStart >= Int(clamping: limits.requestTarget) {
                 throw .requestTargetTooLong(limit: limits.requestTarget)
             }
         }
@@ -94,12 +94,12 @@
                 guard fields < Int(clamping: limits.fields) else { throw .tooManyFields(limit: limits.fields) }
                 fields += 1
                 fieldLine = blank ? .blank : .name
-                if !blank { try field(byte, limits: limits) }
+                try field(byte, limits: limits)
 
             case .name:
                 if byte == 0x3A {
                     fieldLine = .blank
-                } else if index - lineStart >= Int(clamping: limits.fieldName) {
+                } else if index &- lineStart >= Int(clamping: limits.fieldName) {
                     throw .fieldNameTooLong(limit: limits.fieldName)
                 }
 
@@ -110,7 +110,7 @@
                 try field(byte, limits: limits)
 
             case .value:
-                guard index - valueStart < Int(clamping: limits.fieldValue) else {
+                guard index &- valueStart < Int(clamping: limits.fieldValue) else {
                     throw .fieldValueTooLong(limit: limits.fieldValue)
                 }
             }

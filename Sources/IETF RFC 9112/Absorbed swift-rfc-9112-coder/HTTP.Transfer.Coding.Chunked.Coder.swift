@@ -67,13 +67,12 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            let length = Int(clamping: size.count)
             var data = output.data[...]
             var extensions = output.extensions[...]
 
             while !data.isEmpty {
-                try Self.append(data.prefix(length), extensions: extensions.popFirst() ?? [], to: &buffer)
-                data = data.dropFirst(length)
+                try Self.append(data.prefix(size.count), extensions: extensions.popFirst() ?? [], to: &buffer)
+                data = data.dropFirst(size.count)
             }
 
             try serialize(last: output.trailers, into: &buffer)

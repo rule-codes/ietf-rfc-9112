@@ -37,7 +37,7 @@
         mutating func open(_ length: IETF.RFC.`9112`.Message.Body.Length) {
             switch length {
             case .none, .length(.zero): phase = .end(IETF.RFC.`9110`.Message.Trailers())
-            case .length(let count): phase = .body(.length(Int(clamping: count)))
+            case .length(let count): phase = .body(.length(count))
             case .chunked: phase = .body(.chunkLine)
             case .untilClose, .tunnel: phase = .body(.untilClose)
             }
@@ -54,19 +54,21 @@
             while true {
                 switch body {
                 case .length(let remaining):
-                    let count = min(remaining, rest.count)
-                    guard count > 0 else { return .framing(consumed: input.count - rest.count) }
-                    phase = remaining > count ? .body(.length(remaining - count)) : .end(IETF.RFC.`9110`.Message.Trailers())
-                    let bytes = piece(rest.extracting(first: count))
-                    rest = rest.extracting(droppingFirst: count)
+                    let part = rest.extracting(first: remaining)
+                    guard !part.isEmpty else { return .framing(consumed: input.count - rest.count) }
+                    let left = remaining.subtract.saturating(Cardinal(part.count.magnitude))
+                    phase = left == .zero ? .end(IETF.RFC.`9110`.Message.Trailers()) : .body(.length(left))
+                    let bytes = piece(part)
+                    rest = rest.extracting(droppingFirst: remaining)
                     return .body(bytes, consumed: input.count - rest.count)
 
                 case .chunkData(let remaining):
-                    let count = min(remaining, rest.count)
-                    guard count > 0 else { return .framing(consumed: input.count - rest.count) }
-                    phase = .body(remaining > count ? .chunkData(remaining - count) : .chunkEnd)
-                    let bytes = piece(rest.extracting(first: count))
-                    rest = rest.extracting(droppingFirst: count)
+                    let part = rest.extracting(first: remaining)
+                    guard !part.isEmpty else { return .framing(consumed: input.count - rest.count) }
+                    let left = remaining.subtract.saturating(Cardinal(part.count.magnitude))
+                    phase = .body(left == .zero ? .chunkEnd : .chunkData(left))
+                    let bytes = piece(part)
+                    rest = rest.extracting(droppingFirst: remaining)
                     return .body(bytes, consumed: input.count - rest.count)
 
                 case .untilClose:
@@ -78,7 +80,7 @@
                     guard rest[0].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
                     guard rest.count > 1 else { return .framing(consumed: input.count - rest.count) }
                     guard rest[1].bitPattern == 0x0A else { throw .chunked(.missingCRLF) }
-                    rest = rest.extracting(droppingFirst: 2)
+                    rest = rest.extracting(droppingFirst: 2 as Cardinal)
                     body = .chunkLine
 
                 case .chunkLine:
@@ -86,7 +88,7 @@
                         return .framing(consumed: input.count - rest.count)
                     }
                     rest = rest.extracting(droppingFirst: chunk.length)
-                    body = chunk.size == 0 ? .trailers : .chunkData(chunk.size)
+                    body = chunk.size == .zero ? .trailers : .chunkData(chunk.size)
 
                 case .trailers:
                     guard
@@ -99,7 +101,7 @@
                     else { return .framing(consumed: input.count - rest.count) }
                     let trailers = try Self.trailers(bytes, policy: policy)
                     phase = .head
-                    rest = rest.extracting(droppingFirst: bytes.count)
+                    rest = rest.extracting(droppingFirst: Cardinal(bytes.count.magnitude))
                     return .end(trailers, consumed: input.count - rest.count)
                 }
                 phase = .body(body)
@@ -116,7 +118,7 @@
             return piece
         }
 
-        static func chunk(_ input: Span<Byte>, limit: Cardinal) throws(IETF.RFC.`9112`.Message.Error) -> (size: Int, length: Int)? {
+        static func chunk(_ input: Span<Byte>, limit: Cardinal) throws(IETF.RFC.`9112`.Message.Error) -> (size: Cardinal, length: Cardinal)? {
             let bound = Int(clamping: limit)
             if !input.isEmpty {
                 let first = input[0].bitPattern
@@ -132,7 +134,7 @@
             guard end + 1 < input.count else { return nil }
             guard input[end + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
             guard let size = Scanning.chunkSize(input.extracting(0..<end)) else { throw .chunked(.invalidChunkSize) }
-            return (size, end + 2)
+            return (Cardinal(size.magnitude), Cardinal((end + 2).magnitude))
         }
 
         static func trailers(

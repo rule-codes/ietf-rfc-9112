@@ -43,11 +43,7 @@
             guard Scanning.terminator(&input) else { throw .expectedTerminator }
 
             var fields: [IETF.RFC.`9110`.Field] = []
-            while true {
-                let mark = input.checkpoint
-                if Scanning.terminator(&input) { break }
-                input.seek(to: mark)
-
+            while !Scanning.terminator(&input) {
                 if fields.isEmpty { fields.reserveCapacity(8) }
                 do throws(IETF.RFC.`9112`.Field.Error) {
                     fields.append(

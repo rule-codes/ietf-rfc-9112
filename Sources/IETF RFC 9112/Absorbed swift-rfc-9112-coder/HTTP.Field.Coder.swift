@@ -84,7 +84,6 @@
 
                 switch policy {
                 case .rejected:
-                    input.seek(to: mark)
                     throw .obsoleteLineFolding
 
                 case .space:
