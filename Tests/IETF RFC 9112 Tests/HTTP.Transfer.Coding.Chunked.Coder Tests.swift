@@ -52,12 +52,21 @@
         }
 
         @Test
-        func `a trailer with white space before its colon is dropped, an empty one is kept`() throws {
-            var input = bytes("0\r\nX-A : a\r\nX-B:\r\n\r\n")[...]
+        func `a trailer with an empty value is kept`() throws {
+            var input = bytes("0\r\nX-B:\r\n\r\n")[...]
 
             let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
 
             #expect(result.trailers.map(\.description) == ["X-B: "])
+        }
+
+        @Test(arguments: ["X-A : a", "X-A", ": a", "X A: a", " folded", "X-A: a\u{0}b"])
+        func `a trailer that is no field line refuses the message`(line: String) {
+            var input = bytes("0\r\nX-B: b\r\n\(line)\r\n\r\n")[...]
+
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.invalidTrailer) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
         }
 
         @Test

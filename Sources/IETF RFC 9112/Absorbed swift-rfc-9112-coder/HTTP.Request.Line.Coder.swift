@@ -62,13 +62,19 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Self.write(output, into: &buffer)
+            try Self.write(output, into: &buffer)
         }
 
-        static func write(_ output: Output, into buffer: inout Buffer) {
+        static func write(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            let target: String
+            do throws(IETF.RFC.`9112`.Request.Target.Failure) {
+                target = try output.target.written()
+            } catch {
+                throw .target(error)
+            }
             Scanning.append(output.method.description, to: &buffer)
             buffer.append(Scanning.space)
-            Scanning.append(output.target.text, to: &buffer)
+            Scanning.append(target, to: &buffer)
             buffer.append(Scanning.space)
             Scanning.append(IETF.RFC.`9112`.Version.text(output.version), to: &buffer)
         }

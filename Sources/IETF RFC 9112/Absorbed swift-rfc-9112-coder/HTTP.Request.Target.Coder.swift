@@ -48,7 +48,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(IETF.RFC.`9112`.Request.Target.Failure) {
-            Scanning.append(output.text, to: &buffer)
+            Scanning.append(try output.written(), to: &buffer)
         }
     }
 
@@ -129,6 +129,12 @@
                 }
             }
             return String(decoding: encoded, as: UTF8.self)
+        }
+
+        func written() throws(Failure) -> String {
+            let text = self.text
+            guard !text.utf8.contains(where: { $0 <= 0x20 || $0 == 0x7F }) else { throw .forbidden }
+            return text
         }
 
         public var text: String {

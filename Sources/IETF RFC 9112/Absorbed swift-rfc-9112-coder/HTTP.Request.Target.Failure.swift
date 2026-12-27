@@ -12,6 +12,8 @@
             case path
 
             case query
+
+            case forbidden
         }
     }
 #endif

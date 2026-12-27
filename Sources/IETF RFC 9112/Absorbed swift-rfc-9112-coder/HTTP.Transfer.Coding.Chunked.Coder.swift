@@ -51,9 +51,7 @@
                         guard !line.isEmpty else {
                             return Output(data: data, extensions: extensions, trailers: trailers)
                         }
-                        if let trailer = Self.trailer(line) {
-                            trailers.append(trailer)
-                        }
+                        trailers.append(try Self.trailer(line))
                     }
                 }
 
@@ -116,12 +114,12 @@
             buffer.append(contentsOf: Scanning.crlf)
         }
 
-        private static func trailer(_ line: [Byte]) -> IETF.RFC.`9110`.Field? {
+        private static func trailer(_ line: [Byte]) throws(Failure) -> IETF.RFC.`9110`.Field {
             var input = ArraySlice(line)
             do throws(IETF.RFC.`9112`.Field.Error) {
                 return try IETF.RFC.`9112`.Field.coder.parse(&input)
             } catch {
-                return nil
+                throw .invalidTrailer
             }
         }
     }

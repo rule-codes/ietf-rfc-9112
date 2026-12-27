@@ -51,6 +51,25 @@
             }
         }
 
+        @Test(arguments: ["/a\r\nX-Other: marked", "/a\n", "/a\r", "/a b", "/a\tb", "/a\u{0}", "/a\u{7F}"])
+        func `a target with a line break, white space or a control character is not written`(path: String) throws {
+            let target = IETF.RFC.`9112`.Request.Target.absolute(IETF.RFC.`3986`.URI(unchecked: "http://example.org" + path))
+            let line = IETF.RFC.`9112`.Request.Line(method: .get, target: target)
+            var buffer: [Byte] = []
+
+            #expect(throws: IETF.RFC.`9112`.Request.Target.Failure.forbidden) {
+                try IETF.RFC.`9112`.Request.Target.coder.serialize(target, into: &buffer)
+            }
+            #expect(throws: IETF.RFC.`9112`.Request.Line.Error.target(.forbidden)) {
+                try IETF.RFC.`9112`.Request.Line.coder.serialize(line, into: &buffer)
+            }
+            let head = try IETF.RFC.`9112`.Request.Head(line: line, framing: IETF.RFC.`9110`.Message.Headers([]))
+            #expect(throws: IETF.RFC.`9112`.Request.Head.Error.line(.target(.forbidden))) {
+                try IETF.RFC.`9112`.Request.Head.coder.serialize(head, into: &buffer)
+            }
+            #expect(buffer.isEmpty)
+        }
+
         @Test
         func `an address in the query leaves a target in origin form`() throws {
             var input = bytes("GET /login?next=http://example.org/a HTTP/1.1")[...]

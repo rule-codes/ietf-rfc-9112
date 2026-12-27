@@ -59,7 +59,11 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            IETF.RFC.`9112`.Request.Line.Coder<Input, Buffer>.write(output.line, into: &buffer)
+            do throws(IETF.RFC.`9112`.Request.Line.Error) {
+                try IETF.RFC.`9112`.Request.Line.Coder<Input, Buffer>.write(output.line, into: &buffer)
+            } catch {
+                throw .line(error)
+            }
             buffer.append(contentsOf: Scanning.crlf)
 
             for field in output.headers {
