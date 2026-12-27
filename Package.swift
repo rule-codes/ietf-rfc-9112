@@ -75,6 +75,7 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -91,6 +92,11 @@ let package = Package(
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["Coder"])),
+                .product(
+                    name: "Standard Library Extensions",
+                    package: "standard-library-extensions",
+                    condition: .when(traits: ["Coder"])
+                ),
                 .product(name: "Product Macro", package: "product"),
             ]
         ),

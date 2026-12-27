@@ -6,6 +6,7 @@
     import Parser
     public import IETF_RFC_9110
     import Serializer
+    import Standard_Library_Extensions
 
     extension IETF.RFC.`9112`.Transfer.Coding.Chunked {
 
@@ -147,7 +148,7 @@
             var elements: [Self] = []
 
             for part in text.split(separator: ";", omittingEmptySubsequences: true) {
-                let trimmed = Scanning.trimmed(String(part))
+                let trimmed = String(part.trimming([" ", "\t"]))
 
                 guard trimmed.contains("=") else {
                     elements.append(Self(name: trimmed))
@@ -157,8 +158,8 @@
                 let components = trimmed.split(separator: "=", maxSplits: 1)
                 guard components.count == 2 else { continue }
 
-                let name = Scanning.trimmed(String(components[0]))
-                var value = Scanning.trimmed(String(components[1]))
+                let name = String(components[0].trimming([" ", "\t"]))
+                var value = String(components[1].trimming([" ", "\t"]))
                 if value.hasPrefix("\"") && value.hasSuffix("\"") && value.count > 1 {
                     value = String(value.dropFirst().dropLast())
                 }

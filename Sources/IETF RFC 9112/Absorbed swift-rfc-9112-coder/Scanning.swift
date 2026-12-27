@@ -124,16 +124,5 @@
             while let last = bytes.last, isWhitespace(last) { bytes.removeLast() }
             return bytes
         }
-
-        static func trimmed(_ text: String) -> String {
-            var slice = Substring(text)
-            while let first = slice.first, first == " " || first == "\t" {
-                slice = slice.dropFirst()
-            }
-            while let last = slice.last, last == " " || last == "\t" {
-                slice = slice.dropLast()
-            }
-            return String(slice)
-        }
     }
 #endif
