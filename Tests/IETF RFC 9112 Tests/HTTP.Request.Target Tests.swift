@@ -20,6 +20,17 @@
             #expect(restored == target)
         }
 
+        @Test(arguments: ["/greeting?name=Ada", "/greeting", "http://example.org/greeting", "*"])
+        func `a target is written as it arrived`(line: String) throws {
+            var input = bytes(line)[...]
+            let target = try IETF.RFC.`9112`.Request.Target.coder.parse(&input)
+
+            var buffer: [Byte] = []
+            try IETF.RFC.`9112`.Request.Target.coder.serialize(target, into: &buffer)
+
+            #expect(text(buffer) == line)
+        }
+
         @Test(arguments: [("/?a[]=1", "/?a%5B%5D=1"), ("/a|b", "/a%7Cb"), ("http://[::1]/{a}?b=^", "http://[::1]/%7Ba%7D?b=%5E")])
         func `a forbidden character is refused, or percent-encoded where the caller chooses it`(arrived: String, written: String) throws {
             var refused = bytes("GET \(arrived) HTTP/1.1")[...]

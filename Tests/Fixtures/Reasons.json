@@ -19,5 +19,12 @@
     "claim": "safe",
     "reason": "`while index < input.count` stands on the line before, and index is never below 0: Section declares it as 0, and the only writes add 1 in this function or start again with Self().",
     "writer": 9879
+  },
+  {
+    "place": "Sources/IETF RFC 9112/HTTP.Transfer.Encoding.swift IETF.RFC.`9112`.Transfer.Encoding.isList result",
+    "digest": "bc1ad8746b7c5f17",
+    "claim": "unnoticeable",
+    "reason": "isList only lets list(_:) skip the copy when no coding is itself a list. Were it true for a single coding, list(_:) would copy each single coding in its order into a new array, which is the same list; only the time and the memory differ.",
+    "writer": 9879
   }
 ]
