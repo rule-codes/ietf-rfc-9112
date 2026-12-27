@@ -21,5 +21,14 @@
             #expect(head.line.target == .asterisk)
             #expect(head.length == .length(5))
         }
+
+        @Test
+        func `a request whose target has no path has no head`() {
+            let request = IETF.RFC.`9110`.Message.Request<[Byte]>(method: .get, target: .init(unchecked: "?a=b"))
+
+            #expect(throws: IETF.RFC.`9112`.Request.Head.Error.line(.target(.path))) {
+                try IETF.RFC.`9112`.Request.Head(request)
+            }
+        }
     }
 #endif

@@ -118,6 +118,11 @@
         )
     }
 
+    private func step<D: Stream.Decoder>(_ decoder: inout D, _ input: [Byte]) throws(D.Failure) -> Stream.Decoded<D.Message>
+    where D.Message: Copyable {
+        try decoder.decode(input.span)
+    }
+
     @Suite(.timeLimit(.minutes(1)))
     struct `HTTP.Connection.Decoder Tests` {
 
@@ -465,6 +470,108 @@
             #expect(ended)
             #expect(body == chunk * count)
             #expect(messages.decoder.seen <= 3 * input.count)
+        }
+
+        @Test
+        func `a tunnel is announced once, and no octet after it is read`() throws {
+            let head = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: x\r\nConnection: upgrade\r\n\r\n"
+            var decoder = client(expecting: .get)
+            #expect(try step(&decoder, bytes(head)) == .message(.head(response(head)), consumed: head.utf8.count))
+            var closed = decoder
+            #expect(try step(&decoder, bytes("rest")) == .message(.tunnel, consumed: 0))
+            #expect(try step(&decoder, bytes("rest")) == .more(consumed: 0))
+            #expect(try decoder.end(bytes("rest").span) == nil)
+            #expect(try closed.end(bytes("rest").span) == .tunnel)
+            #expect(try closed.end(bytes("rest").span) == nil)
+        }
+
+        @Test
+        func `the close gives the end of a message that is whole, and refuses octets nobody read`() throws {
+            var answered = client(expecting: .get)
+            _ = try step(&answered, bytes("HTTP/1.1 204 No Content\r\n\r\n"))
+            #expect(throws: Client.Error.message(.cut)) { try answered.end(bytes("x").span) }
+            #expect(try answered.end([Byte]().span) == .end(Trailers()))
+            #expect(answered.connection.state == .head)
+            #expect(try answered.end([Byte]().span) == nil)
+
+            var asked = Server()
+            _ = try step(&asked, bytes("GET / HTTP/1.1\r\n\r\n"))
+            #expect(throws: Server.Error.message(.cut)) { try asked.end(bytes("x").span) }
+            #expect(try asked.end([Byte]().span) == .end(Trailers()))
+            #expect(asked.connection.state == .head)
+            #expect(throws: Server.Error.message(.cut)) { try asked.end(bytes("x").span) }
+        }
+
+        @Test
+        func `a close inside a body of a known length is a cut, and it ends a body until close`() throws {
+            var known = Server()
+            _ = try step(&known, bytes("POST / HTTP/1.1\r\nContent-Length: 5\r\n\r\n"))
+            #expect(throws: Server.Error.message(.cut)) { try known.end([Byte]().span) }
+
+            var open = client(expecting: .get)
+            _ = try step(&open, bytes("HTTP/1.1 200 OK\r\n\r\n"))
+            #expect(throws: Client.Error.message(.cut)) { try open.end(bytes("x").span) }
+            #expect(try open.end([Byte]().span) == .end(Trailers()))
+            #expect(open.connection.closed)
+            #expect(open.connection.state == .finished)
+        }
+
+        @Test
+        func `an answer nobody asked for is refused, and so is a message after the last`() async {
+            let answer = "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"
+            let unasked = await read(client(), bytes(answer))
+            #expect(unasked.error == .connection(.responseWithoutRequest))
+            let second = await read(client(expecting: .get, .get), bytes(answer + answer))
+            #expect(second.events.count == 2)
+            #expect(second.error == .connection(.unexpectedHead))
+            let request = "GET / HTTP/1.1\r\nConnection: close\r\n\r\n"
+            let asked = await read(Server(), bytes(request + request))
+            #expect(asked.events.count == 2)
+            #expect(asked.error == .connection(.unexpectedHead))
+        }
+
+        @Test
+        func `a Connection field that is no list of tokens closes nothing`() async {
+            let request = "GET / HTTP/1.1\r\nConnection: close, @\r\n\r\n"
+            let got = await read(Server(), bytes(request + request))
+            #expect(got.clean)
+            #expect(got.events.count == 4)
+        }
+
+        @Test
+        func `a carriage return alone does not stand before a request`() async {
+            for piece in [1, 64] {
+                let got = await read(Server(), bytes("\rGET / HTTP/1.1\r\n\r\n"), piece: piece)
+                #expect(got.error == .message(.bareCarriageReturn))
+            }
+        }
+
+        @Test
+        func `a line feed alone ends an empty line once a request has begun`() async throws {
+            let text = "GET / HTTP/1.1\nHost: a\n\n"
+            for piece in [1, 64] {
+                let got = await read(Server(), bytes(text), piece: piece)
+                #expect(got.events == [.head(try request(text)), .end(Trailers())])
+            }
+        }
+
+        @Test(arguments: [
+            ("X\r\n\r\n", IETF.RFC.`9112`.Field.Error.missingColon),
+            ("X: a\r\n b\r\n\r\n", .obsoleteLineFolding),
+        ])
+        func `a trailer that is no field line is refused`(trailer: String, error: IETF.RFC.`9112`.Field.Error) async {
+            let got = await read(Server(), bytes("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n" + trailer))
+            #expect(got.error == .message(.trailer(error)))
+        }
+
+        @Test
+        func `a head decoder that is given fewer octets than before waits for more`() throws {
+            let text = "GET / HTTP/1.1\r\nHost: a\r\n\r\n"
+            let whole = bytes(text)
+            var decoder = Server()
+            #expect(try step(&decoder, Array(whole.dropLast())) == .more(consumed: 0))
+            #expect(try step(&decoder, Array(whole.prefix(3))) == .more(consumed: 0))
+            #expect(try step(&decoder, whole) == .message(.head(request(text)), consumed: whole.count))
         }
     }
 

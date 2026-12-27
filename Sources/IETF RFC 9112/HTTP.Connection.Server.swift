@@ -48,13 +48,17 @@ extension IETF.RFC.`9112`.Connection.Server {
 
         case .end:
             guard case .body = state else { throw .unexpectedEnd }
-            state = closesAfterMessage ? .finished : .head
-            closesAfterMessage = false
+            finish()
 
         case .close:
             closed = true
             state = .finished
         }
+    }
+
+    mutating func finish() {
+        state = closesAfterMessage ? .finished : .head
+        closesAfterMessage = false
     }
 }
 

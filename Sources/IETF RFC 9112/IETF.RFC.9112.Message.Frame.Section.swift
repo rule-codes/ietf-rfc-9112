@@ -13,13 +13,17 @@
 
             var lines = 0
 
+            var fields = 0
+
+            var valueStart = 0
+
             var firstEnd = 0
 
             var fieldLine = Line.start
 
-            var targetStart: Int? = nil
+            var targetStart = 0
 
-            var targetEnded = false
+            var spaces = 0
         }
     }
 
@@ -27,13 +31,13 @@
 
         typealias Bound = (limit: Cardinal, error: IETF.RFC.`9112`.Message.Error)
 
-        mutating func end(
+        mutating func bytes(
             of input: Span<Byte>,
             first: Bound?,
             rest: Bound,
             request: Bool = false,
             limits: IETF.RFC.`9112`.Message.Limits
-        ) throws(IETF.RFC.`9112`.Message.Error) -> Int? {
+        ) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
             while index < input.count {
                 let byte = input[index].bitPattern
                 guard byte == 0x0D || byte == 0x0A else {
@@ -45,22 +49,24 @@
                     index += 1
                     continue
                 }
-                var terminator = 1
                 if byte == 0x0D {
                     guard index + 1 < input.count else { break }
                     guard input[index + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
-                    terminator = 2
                 }
                 let length = index - lineStart
                 let opening = first != nil && lines == 0
                 if opening, let first, length > Int(clamping: first.limit) { throw first.error }
-                index += terminator
+                if byte == 0x0D { index += 1 }
+                index += 1
                 if opening { firstEnd = index }
                 if !opening && length == 0 {
                     guard index - firstEnd <= Int(clamping: rest.limit) else { throw rest.error }
-                    let end = index
+                    let head = input.extracting(first: index)
+                    var bytes: [Byte] = []
+                    bytes.reserveCapacity(head.count)
+                    for index in head.indices { bytes.append(head[index]) }
                     self = Self()
-                    return end
+                    return bytes
                 }
                 lines += 1
                 lineStart = index
@@ -73,10 +79,10 @@
         }
 
         private mutating func target(_ byte: UInt8, limits: IETF.RFC.`9112`.Message.Limits) throws(IETF.RFC.`9112`.Message.Error) {
-            guard !targetEnded else { return }
             if byte == 0x20 {
-                if targetStart == nil { targetStart = index + 1 } else { targetEnded = true }
-            } else if let targetStart, index - targetStart >= Int(clamping: limits.requestTarget) {
+                spaces += 1
+                targetStart = index + 1
+            } else if spaces == 1, index - targetStart >= Int(clamping: limits.requestTarget) {
                 throw .requestTargetTooLong(limit: limits.requestTarget)
             }
         }
@@ -85,8 +91,8 @@
             let blank = byte == 0x20 || byte == 0x09
             switch fieldLine {
             case .start:
-                let before = firstEnd > 0 ? lines - 1 : lines
-                guard before < Int(clamping: limits.fields) else { throw .tooManyFields(limit: limits.fields) }
+                guard fields < Int(clamping: limits.fields) else { throw .tooManyFields(limit: limits.fields) }
+                fields += 1
                 fieldLine = blank ? .blank : .name
                 if !blank { try field(byte, limits: limits) }
 
@@ -99,11 +105,12 @@
 
             case .blank:
                 guard !blank else { return }
-                fieldLine = .value(from: index)
+                fieldLine = .value
+                valueStart = index
                 try field(byte, limits: limits)
 
-            case .value(let start):
-                guard index - start < Int(clamping: limits.fieldValue) else {
+            case .value:
+                guard index - valueStart < Int(clamping: limits.fieldValue) else {
                     throw .fieldValueTooLong(limit: limits.fieldValue)
                 }
             }

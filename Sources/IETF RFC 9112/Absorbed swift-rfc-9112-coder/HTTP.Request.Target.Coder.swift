@@ -103,17 +103,12 @@
         }
 
         static func encoded(_ text: String, method: IETF.RFC.`9110`.Method) -> String {
-            let units = text.utf8
-            let start: String.Index
-            if method == .connect {
-                return text
-            } else if units.first == 0x2F {
-                start = units.startIndex
-            } else if let colon = units.firstIndex(of: 0x3A), text[colon...].hasPrefix("://") {
-                let authority = units.index(colon, offsetBy: 3)
-                start = units[authority...].firstIndex { $0 == 0x2F || $0 == 0x3F } ?? units.endIndex
-            } else {
-                return text
+            guard method != .connect else { return text }
+            var units = text.utf8[...]
+            if units.first != 0x2F {
+                units = units.drop { $0 != 0x3A }
+                guard units.starts(with: "://".utf8) else { return text }
+                units = units.dropFirst(3).drop { $0 != 0x2F && $0 != 0x3F }
             }
 
             func isEscaped(_ unit: UInt8) -> Bool {
@@ -122,16 +117,14 @@
                 default: false
                 }
             }
-            guard units[start...].contains(where: isEscaped) else { return text }
+            guard units.contains(where: isEscaped) else { return text }
 
-            var encoded = [UInt8](units[..<start])
-            for unit in units[start...] {
-                switch isEscaped(unit) {
-                case true:
-                    let digits: [UInt8] = Array("0123456789ABCDEF".utf8)
-                    encoded += [0x25, digits[Int(unit >> 4)], digits[Int(unit & 0x0F)]]
-
-                case false:
+            var encoded = [UInt8](text.utf8.dropLast(units.count))
+            for unit in units {
+                if isEscaped(unit) {
+                    encoded.append(0x25)
+                    encoded.append(contentsOf: String(unit, radix: 16, uppercase: true).utf8)
+                } else {
                     encoded.append(unit)
                 }
             }

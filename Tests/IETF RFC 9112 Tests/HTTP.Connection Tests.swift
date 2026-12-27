@@ -27,6 +27,12 @@ struct `HTTP.Connection Tests` {
     @Test
     func `keep alive revives persistence on HTTP 1 0`() {
         #expect(IETF.RFC.`9112`.Connection.keepAlive.persists(over: http10))
+        #expect(!IETF.RFC.`9112`.Connection(options: ["upgrade"]).persists(over: http10))
+    }
+
+    @Test
+    func `an HTTP 1 1 connection persists without an option`() {
+        #expect(IETF.RFC.`9112`.Connection(options: ["upgrade"]).persists(over: IETF.RFC.`9112`.Version.value))
     }
 
     @Test
@@ -155,6 +161,32 @@ struct `HTTP.Connection.Client Tests` {
         #expect(client.state == .finished)
     }
 
+    @Test
+    func `a head inside a body and an end outside one are refused`() throws {
+        var client = IETF.RFC.`9112`.Connection.Client()
+        client.expect(.get)
+        client.expect(.get)
+        #expect(throws: IETF.RFC.`9112`.Connection.Client.Error.unexpectedEnd) { try client.apply(.end) }
+
+        try client.apply(.head(Self.head(.length(2)), connection: nil))
+        #expect(client.isReusable)
+        #expect(throws: IETF.RFC.`9112`.Connection.Client.Error.unexpectedHead) {
+            try client.apply(.head(Self.head(.length(2)), connection: nil))
+        }
+    }
+
+    @Test
+    func `a peer close leaves a body of a known length unfinished`() throws {
+        var client = IETF.RFC.`9112`.Connection.Client()
+        client.expect(.get)
+
+        try client.apply(.head(Self.head(.length(2)), connection: nil))
+        try client.apply(.close)
+
+        #expect(client.closed)
+        #expect(client.state == .body(.length(2)))
+    }
+
     static func head(_ length: IETF.RFC.`9112`.Message.Body.Length) -> IETF.RFC.`9112`.Response.Head {
         .init(
             line: .init(status: .ok),
@@ -194,6 +226,28 @@ struct `HTTP.Connection.Server Tests` {
         try server.apply(.head(Self.head(.none), connection: .close))
         try server.apply(.end)
 
+        #expect(server.state == .finished)
+        #expect(!server.isReusable)
+    }
+
+    @Test
+    func `a head inside a body and an end outside one are refused`() throws {
+        var server = IETF.RFC.`9112`.Connection.Server()
+        #expect(!server.isReadingBody)
+        #expect(throws: IETF.RFC.`9112`.Connection.Server.Error.unexpectedEnd) { try server.apply(.end) }
+
+        try server.apply(.head(Self.head(.length(4)), connection: nil))
+        #expect(throws: IETF.RFC.`9112`.Connection.Server.Error.unexpectedHead) {
+            try server.apply(.head(Self.head(.none), connection: nil))
+        }
+    }
+
+    @Test
+    func `a peer close finishes the connection at once`() throws {
+        var server = IETF.RFC.`9112`.Connection.Server()
+        try server.apply(.close)
+
+        #expect(server.closed)
         #expect(server.state == .finished)
         #expect(!server.isReusable)
     }

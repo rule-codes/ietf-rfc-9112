@@ -78,5 +78,56 @@
                 try IETF.RFC.`9112`.Request.Line.coder.parse(&input)
             }
         }
+
+        @Test(arguments: [
+            (" / HTTP/1.1", IETF.RFC.`9112`.Request.Line.Error.emptyMethod),
+            ("GET", .expectedSpace),
+            ("GET\r/ HTTP/1.1", .expectedSpace),
+            ("GET  HTTP/1.1", .target(.empty)),
+            ("CONNECT [::1 HTTP/1.1", .target(.authority)),
+            ("GET / HTTP", .version(.format("HTTP"))),
+            ("GET / HTTP/1/1", .version(.format("HTTP/1/1"))),
+            ("GET / http/1.1", .version(.name("http"))),
+            ("GET / HTTP/1", .version(.number("1"))),
+            ("GET / HTTP/11.1", .version(.number("11.1"))),
+            ("GET / HTTP/1.a", .version(.number("1.a"))),
+            ("GET / HTTP/:.1", .version(.number(":.1"))),
+            ("GET / HTTP/1.12", .version(.number("1.12"))),
+            ("GET / HTTP/1,1", .version(.number("1,1"))),
+        ])
+        func `a line names the part that is at fault`(line: String, error: IETF.RFC.`9112`.Request.Line.Error) {
+            var input = bytes(line)[...]
+            #expect(throws: error) { try IETF.RFC.`9112`.Request.Line.coder.parse(&input) }
+        }
+
+        @Test(arguments: [IETF.RFC.`9112`.Request.Target.Policy.rejected, .encoded])
+        func `a CONNECT line round trips under each policy`(policy: IETF.RFC.`9112`.Request.Target.Policy) throws {
+            let source = "CONNECT example.org:443 HTTP/1.1"
+            var input = bytes(source)[...]
+            let line = try IETF.RFC.`9112`.Request.Line.Coder<ArraySlice<Byte>, [Byte]>(targets: policy).parse(&input)
+            guard case .authority = line.target else {
+                Issue.record("\(line.target) is not in authority form")
+                return
+            }
+            #expect(line.received == nil)
+
+            var buffer: [Byte] = []
+            try IETF.RFC.`9112`.Request.Line.coder.serialize(line, into: &buffer)
+            #expect(text(buffer) == source)
+        }
+
+        @Test
+        func `every version of two digits is read back as written`() throws {
+            for major in UInt(0)...9 {
+                for minor in UInt(0)...9 {
+                    let version = try IETF.RFC.`9110`.Version(major: major, minor: minor)
+                    var buffer: [Byte] = []
+                    try IETF.RFC.`9112`.Version.coder.serialize(version, into: &buffer)
+                    #expect(text(buffer) == "HTTP/\(major).\(minor)")
+                    var input = buffer[...]
+                    #expect(try IETF.RFC.`9112`.Version.coder.parse(&input) == version)
+                }
+            }
+        }
     }
 #endif

@@ -59,12 +59,7 @@
                 throw .reason(reason)
             }
 
-            do throws(IETF.RFC.`9112`.Version.Error) {
-                try IETF.RFC.`9112`.Version.Coder<Input, Buffer>().serialize(output.version, into: &buffer)
-            } catch {
-                throw .version(error)
-            }
-
+            Scanning.append(IETF.RFC.`9112`.Version.text(output.version), to: &buffer)
             buffer.append(Scanning.space)
             Scanning.append(String(output.status.code), to: &buffer)
             buffer.append(Scanning.space)

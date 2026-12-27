@@ -38,8 +38,7 @@
                 throw .whitespaceBeforeColon
             }
 
-            var value = Scanning.line(&input)
-            Scanning.trim(&value)
+            var value = Scanning.trimmedLine(&input)
             try fold(&input, into: &value)
 
             let name: IETF.RFC.`9110`.Field.Name
@@ -76,7 +75,6 @@
                 let mark = input.checkpoint
                 guard Scanning.terminator(&input) else { return }
 
-                let continuation = input.checkpoint
                 guard let byte = input.next(),
                     byte.bitPattern == 0x20 || byte.bitPattern == 0x09
                 else {
@@ -90,12 +88,10 @@
                     throw .obsoleteLineFolding
 
                 case .space:
-                    input.seek(to: continuation)
                     value.append(Scanning.space)
-                    value.append(contentsOf: Scanning.trimmed(Scanning.line(&input)))
+                    value.append(contentsOf: Scanning.trimmedLine(&input))
 
                 case .discard:
-                    input.seek(to: continuation)
                     _ = Scanning.line(&input)
                 }
             }

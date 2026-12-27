@@ -120,5 +120,37 @@
                 try IETF.RFC.`9112`.Field.coder.serialize(field, into: &buffer)
             }
         }
+
+        @Test(arguments: [
+            (": a", IETF.RFC.`9112`.Field.Error.emptyName),
+            ("Ho(st: a", .name(.invalidCharacter(0x28))),
+            ("Host\t: a", .whitespaceBeforeColon),
+        ])
+        func `a name that is empty or no token is refused`(line: String, error: IETF.RFC.`9112`.Field.Error) {
+            var input = bytes(line)[...]
+            #expect(throws: error) { try IETF.RFC.`9112`.Field.coder.parse(&input) }
+        }
+
+        @Test
+        func `a folding policy of discard drops each continuation`() throws {
+            var input = bytes("Subject: first\r\n  second\r\n\tthird\r\nHost: a")[...]
+
+            let field = try IETF.RFC.`9112`.Field.Coder<ArraySlice<Byte>, [Byte]>(policy: .discard).parse(&input)
+
+            #expect(field.value.text == "first")
+            #expect(text(Array(input)) == "\r\nHost: a")
+        }
+
+        @Test(arguments: ["a b", " a b", "\t a b \t", "a b "])
+        func `a value loses the white space around it and keeps that inside`(written: String) throws {
+            var input = bytes("X:\(written)\r\n")[...]
+            #expect(try IETF.RFC.`9112`.Field.coder.parse(&input).value.text == "a b")
+        }
+
+        @Test
+        func `a value of white space alone is empty`() throws {
+            var input = bytes("X: \t \r\n")[...]
+            #expect(try IETF.RFC.`9112`.Field.coder.parse(&input).value.text.isEmpty)
+        }
     }
 #endif

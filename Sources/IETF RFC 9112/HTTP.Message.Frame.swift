@@ -25,109 +25,102 @@
             limits: IETF.RFC.`9112`.Message.Limits,
             request: Bool = false
         ) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
-            guard
-                let end = try section.end(
+            try section.bytes(
                     of: input,
                     first: (limits.startLine, .headSectionTooLong(limit: limits.startLine)),
                     rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection)),
                     request: request,
                     limits: limits
                 )
-            else { return nil }
-            return Self.bytes(input, 0..<end)
         }
 
         mutating func open(_ length: IETF.RFC.`9112`.Message.Body.Length) {
             switch length {
-            case .none: phase = .end(IETF.RFC.`9110`.Message.Trailers())
-            case .length(let count): phase = count == .zero ? .end(IETF.RFC.`9110`.Message.Trailers()) : .length(Int(clamping: count))
-            case .chunked: phase = .chunkLine
-            case .untilClose: phase = .untilClose
-            case .tunnel: phase = .tunnel
+            case .none, .length(.zero): phase = .end(IETF.RFC.`9110`.Message.Trailers())
+            case .length(let count): phase = .body(.length(Int(clamping: count)))
+            case .chunked: phase = .body(.chunkLine)
+            case .untilClose, .tunnel: phase = .body(.untilClose)
             }
         }
 
-        mutating func body(
+        mutating func read(
+            _ start: Body,
             _ input: Span<Byte>,
             limits: IETF.RFC.`9112`.Message.Limits,
             policy: IETF.RFC.`9112`.Field.ObsFold.Policy
         ) throws(IETF.RFC.`9112`.Message.Error) -> Step {
-            var offset = 0
+            var body = start
+            var rest = input
             while true {
-                switch phase {
+                switch body {
                 case .length(let remaining):
-                    let count = min(remaining, input.count - offset)
-                    guard count > 0 else { return .framing(consumed: offset) }
-                    phase = count == remaining ? .end(IETF.RFC.`9110`.Message.Trailers()) : .length(remaining - count)
-                    return .body(piece(input, offset..<offset + count), consumed: offset + count)
+                    let count = min(remaining, rest.count)
+                    guard count > 0 else { return .framing(consumed: input.count - rest.count) }
+                    phase = remaining > count ? .body(.length(remaining - count)) : .end(IETF.RFC.`9110`.Message.Trailers())
+                    let bytes = piece(rest.extracting(first: count))
+                    rest = rest.extracting(droppingFirst: count)
+                    return .body(bytes, consumed: input.count - rest.count)
 
                 case .chunkData(let remaining):
-                    let count = min(remaining, input.count - offset)
-                    guard count > 0 else { return .framing(consumed: offset) }
-                    phase = count == remaining ? .chunkEnd : .chunkData(remaining - count)
-                    return .body(piece(input, offset..<offset + count), consumed: offset + count)
+                    let count = min(remaining, rest.count)
+                    guard count > 0 else { return .framing(consumed: input.count - rest.count) }
+                    phase = .body(remaining > count ? .chunkData(remaining - count) : .chunkEnd)
+                    let bytes = piece(rest.extracting(first: count))
+                    rest = rest.extracting(droppingFirst: count)
+                    return .body(bytes, consumed: input.count - rest.count)
 
                 case .untilClose:
-                    guard offset < input.count else { return .framing(consumed: offset) }
-                    return .body(piece(input, offset..<input.count), consumed: input.count)
+                    guard !rest.isEmpty else { return .framing(consumed: input.count) }
+                    return .body(piece(rest), consumed: input.count)
 
                 case .chunkEnd:
-                    guard offset < input.count else { return .framing(consumed: offset) }
-                    guard input[offset].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
-                    guard offset + 1 < input.count else { return .framing(consumed: offset) }
-                    guard input[offset + 1].bitPattern == 0x0A else { throw .chunked(.missingCRLF) }
-                    offset += 2
-                    phase = .chunkLine
+                    guard rest.count > 0 else { return .framing(consumed: input.count - rest.count) }
+                    guard rest[0].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
+                    guard rest.count > 1 else { return .framing(consumed: input.count - rest.count) }
+                    guard rest[1].bitPattern == 0x0A else { throw .chunked(.missingCRLF) }
+                    rest = rest.extracting(droppingFirst: 2)
+                    body = .chunkLine
 
                 case .chunkLine:
-                    guard let chunk = try Self.chunk(input.extracting(offset...), limit: limits.chunkLine) else {
-                        return .framing(consumed: offset)
+                    guard let chunk = try Self.chunk(rest, limit: limits.chunkLine) else {
+                        return .framing(consumed: input.count - rest.count)
                     }
-                    offset += chunk.length
-                    phase = chunk.size == 0 ? .trailers : .chunkData(chunk.size)
+                    rest = rest.extracting(droppingFirst: chunk.length)
+                    body = chunk.size == 0 ? .trailers : .chunkData(chunk.size)
 
                 case .trailers:
-                    let rest = input.extracting(offset...)
                     guard
-                        let end = try section.end(
+                        let bytes = try section.bytes(
                             of: rest,
                             first: nil,
                             rest: (limits.trailerSection, .trailerSectionTooLong(limit: limits.trailerSection)),
                             limits: limits
                         )
-                    else { return .framing(consumed: offset) }
-                    let trailers = try Self.trailers(Self.bytes(rest, 0..<end), policy: policy)
+                    else { return .framing(consumed: input.count - rest.count) }
+                    let trailers = try Self.trailers(bytes, policy: policy)
                     phase = .head
-                    return .end(trailers, consumed: offset + end)
-
-                case .head, .end, .tunnel, .tunnelled:
-                    return .framing(consumed: offset)
+                    rest = rest.extracting(droppingFirst: bytes.count)
+                    return .end(trailers, consumed: input.count - rest.count)
                 }
+                phase = .body(body)
             }
         }
     }
 
     extension IETF.RFC.`9112`.Message.Frame {
 
-        mutating func piece(_ input: Span<Byte>, _ range: Range<Int>) -> [Byte] {
+        mutating func piece(_ input: Span<Byte>) -> [Byte] {
             piece.removeAll(keepingCapacity: true)
-            piece.reserveCapacity(range.count)
-            for index in range { piece.append(input[index]) }
+            piece.reserveCapacity(input.count)
+            for index in input.indices { piece.append(input[index]) }
             return piece
-        }
-
-        static func bytes(_ input: Span<Byte>, _ range: Range<Int>) -> [Byte] {
-            var bytes: [Byte] = []
-            bytes.reserveCapacity(range.count)
-            for index in range { bytes.append(input[index]) }
-            return bytes
         }
 
         static func chunk(_ input: Span<Byte>, limit: Cardinal) throws(IETF.RFC.`9112`.Message.Error) -> (size: Int, length: Int)? {
             let bound = Int(clamping: limit)
             if !input.isEmpty {
                 let first = input[0].bitPattern
-                guard first == 0x0D || first == 0x0A || Scanning.isHexadecimal(first) else {
+                guard first == 0x0D || first == 0x0A || Scanning.hexadecimal(first) != nil else {
                     throw .chunked(.invalidChunkSize)
                 }
             }
@@ -155,7 +148,7 @@
                 } catch {
                     throw .trailer(error)
                 }
-                guard Scanning.terminator(&input) else { throw .chunked(.invalidFormat) }
+                _ = Scanning.terminator(&input)
             }
             return IETF.RFC.`9110`.Message.Trailers(fields)
         }

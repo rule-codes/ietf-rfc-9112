@@ -56,4 +56,20 @@ struct `HTTP.Connection.Pipeline Tests` {
         #expect(pipeline.hasTimedOut(at: try Self.moment(15), after: .seconds(4)))
         #expect(!pipeline.hasTimedOut(at: try Self.moment(15), after: .seconds(5)))
     }
+
+    @Test
+    func `an age between the farthest moments is whole seconds`() {
+        let earliest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min)
+        let latest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max)
+        var forward = IETF.RFC.`9112`.Connection.Pipeline()
+        let queued = forward.append(Self.request(.get), at: earliest)
+        #expect(queued)
+        #expect(forward.age(at: latest) == .seconds(UInt64.max))
+        #expect(forward.hasTimedOut(at: latest, after: .seconds(Int64.max)))
+        var backward = IETF.RFC.`9112`.Connection.Pipeline()
+        let queuedLast = backward.append(Self.request(.get), at: latest)
+        #expect(queuedLast)
+        #expect(backward.age(at: earliest) == .zero - .seconds(UInt64.max))
+        #expect(!backward.hasTimedOut(at: earliest, after: .zero))
+    }
 }

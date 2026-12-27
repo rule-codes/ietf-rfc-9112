@@ -2,6 +2,8 @@
     import Byte
     import Coder
     import Cursor
+    import IETF_RFC_3986
+    import IETF_RFC_9110
     import IETF_RFC_9112
     import Testing
 
@@ -49,6 +51,45 @@
                 return
             }
             #expect(line.received == nil)
+        }
+
+        @Test
+        func `a CONNECT target is read back from its semantic target`() throws {
+            var input = bytes("example.org:443")[...]
+            let target = try IETF.RFC.`9112`.Request.Target.Coder<ArraySlice<Byte>, [Byte]>(method: .connect).parse(&input)
+
+            #expect(try IETF.RFC.`9112`.Request.Target(target.semantic) == target)
+            #expect(target.text == "example.org:443")
+        }
+
+        @Test
+        func `a relative reference is a target in origin form by its path, and none without one`() throws {
+            let relative = try IETF.RFC.`9112`.Request.Target(.resource(IETF.RFC.`3986`.URI("/a?b=c")))
+            #expect(relative.text == "/a?b=c")
+            guard case .origin = relative else {
+                Issue.record("\(relative) is not in origin form")
+                return
+            }
+            #expect(throws: IETF.RFC.`9112`.Request.Target.Error.path) {
+                try IETF.RFC.`9112`.Request.Target(.resource(IETF.RFC.`3986`.URI("?b=c")))
+            }
+        }
+
+        @Test(arguments: ["*", "http://example.org", "http://example.org?a=b", "/a%20b"])
+        func `a target without a forbidden character arrives as written where the caller encodes`(target: String) throws {
+            var input = bytes(target)[...]
+            let read = try IETF.RFC.`9112`.Request.Target.Coder<ArraySlice<Byte>, [Byte]>(policy: .encoded).parse(&input)
+            #expect(read.text == target)
+        }
+
+        @Test
+        func `each forbidden character of a path or a query has its own percent-encoding`() throws {
+            let written = ["\"": "%22", "<": "%3C", ">": "%3E", "[": "%5B", "\\": "%5C", "]": "%5D", "^": "%5E", "`": "%60", "{": "%7B", "|": "%7C", "}": "%7D"]
+            for (character, code) in written {
+                var input = bytes("/a\(character)?\(character)b")[...]
+                let read = try IETF.RFC.`9112`.Request.Target.Coder<ArraySlice<Byte>, [Byte]>(policy: .encoded).parse(&input)
+                #expect(read.text == "/a\(code)?\(code)b")
+            }
         }
     }
 #endif

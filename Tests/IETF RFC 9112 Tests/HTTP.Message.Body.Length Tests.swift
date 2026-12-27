@@ -125,6 +125,43 @@ struct `HTTP.Message.Body.Length Tests` {
     }
 
     @Test
+    func `only a length that is known has a fixed count, and only a count above zero is a body`() {
+        typealias Length = IETF.RFC.`9112`.Message.Body.Length
+        #expect(Length.none.fixed == .zero)
+        #expect(!Length.none.hasBody)
+        #expect(!Length.length(.zero).hasBody)
+        for length in [Length.chunked, .untilClose, .tunnel] {
+            #expect(length.fixed == nil)
+            #expect(length.hasBody)
+        }
+        #expect(Length.chunked.isChunked)
+    }
+
+    @Test
+    func `a response with a transfer coding but without chunked reads until close`() throws {
+        #expect(
+            try IETF.RFC.`9112`.Message.Body.Length(.response(status: .ok, to: .get), transferEncoding: .gzip) == .untilClose
+        )
+    }
+
+    @Test(arguments: [100, 199, 204])
+    func `an informational answer and one without content carry no body`(code: Int) throws {
+        #expect(
+            try IETF.RFC.`9112`.Message.Body.Length(
+                .response(status: IETF.RFC.`9110`.Status(code), to: .get),
+                contentLength: 5
+            ) == .none
+        )
+    }
+
+    @Test
+    func `a refused CONNECT has a body as any answer has`() throws {
+        #expect(
+            try IETF.RFC.`9112`.Message.Body.Length(.response(status: .init(407), to: .connect), contentLength: 5) == .length(5)
+        )
+    }
+
+    @Test
     func `only a close delimited length lasts until the close`() {
         #expect(IETF.RFC.`9112`.Message.Body.Length.untilClose.isUntilClose)
         #expect(!IETF.RFC.`9112`.Message.Body.Length.chunked.isUntilClose)

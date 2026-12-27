@@ -116,6 +116,29 @@
         }
 
         @Test
+        func `each chunk takes the extensions at its place, and a chunk past them has none`() throws {
+            let size = try #require(IETF.RFC.`9112`.Transfer.Coding.Chunked.Size(2))
+            let coder = IETF.RFC.`9112`.Transfer.Coding.Chunked.Coder<ArraySlice<Byte>, [Byte]>(size: size)
+            var buffer: [Byte] = []
+            try coder.serialize(
+                .init(data: bytes("hello"), extensions: [[.init(name: "a")], [.init(name: "b", value: "c")]], trailers: []),
+                into: &buffer
+            )
+
+            #expect(text(buffer) == "2;a\r\nhe\r\n2;b=c\r\nll\r\n1\r\no\r\n0\r\n\r\n")
+        }
+
+        @Test
+        func `a chunk size past every length writes one chunk`() throws {
+            let size = try #require(IETF.RFC.`9112`.Transfer.Coding.Chunked.Size(.max))
+            let coder = IETF.RFC.`9112`.Transfer.Coding.Chunked.Coder<ArraySlice<Byte>, [Byte]>(size: size)
+            var buffer: [Byte] = []
+            try coder.serialize(.init(data: bytes("hello"), extensions: [], trailers: []), into: &buffer)
+
+            #expect(text(buffer) == "5\r\nhello\r\n0\r\n\r\n")
+        }
+
+        @Test
         func `an unfinished chunk is rejected`() {
             var input = bytes("5\r\nhel\r\n")[...]
 
@@ -200,6 +223,21 @@
                     into: &buffer
                 )
             }
+        }
+
+        @Test
+        func `a body that ends inside its chunk is incomplete`() {
+            var input = bytes("5\r\nhel")[...]
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.incompleteChunk) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
+        }
+
+        @Test
+        func `extensions of the last chunk are kept, white space around them is not, and one without a value is dropped`() throws {
+            var input = bytes("1; a = b \t;\tc;d=\r\nx\r\n0;last\r\n\r\n")[...]
+            let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            #expect(result.extensions == [[.init(name: "a", value: "b"), .init(name: "c")], [.init(name: "last")]])
         }
     }
 #endif

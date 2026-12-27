@@ -37,19 +37,16 @@
         public mutating func decode(_ input: Span<Byte>) throws(Error) -> sending Stream.Decoded<Event> {
             switch frame.phase {
             case .end(let trailers):
-                try finish()
+                finish()
                 return .message(.end(trailers), consumed: 0)
 
             case .head:
                 return try head(input)
 
-            case .tunnel, .tunnelled:
-                return .more(consumed: 0)
-
-            case .length, .chunkLine, .chunkData, .chunkEnd, .trailers, .untilClose:
+            case .body(let body):
                 let step: IETF.RFC.`9112`.Message.Frame.Step
                 do throws(IETF.RFC.`9112`.Message.Error) {
-                    step = try frame.body(input, limits: limits, policy: policy)
+                    step = try frame.read(body, input, limits: limits, policy: policy)
                 } catch {
                     throw .message(error)
                 }
@@ -58,7 +55,7 @@
                     return .message(.body(bytes), consumed: consumed)
 
                 case .end(let trailers, let consumed):
-                    try finish()
+                    finish()
                     return .message(.end(trailers), consumed: consumed)
 
                 case .framing(let consumed):
@@ -68,17 +65,16 @@
         }
 
         public mutating func end(_ rest: Span<Byte>) throws(Error) -> sending Event? {
+            guard rest.isEmpty else { throw .message(.cut) }
             switch frame.phase {
-            case .head, .tunnel, .tunnelled:
-                guard rest.isEmpty else { throw .message(.cut) }
+            case .head:
                 return nil
 
             case .end(let trailers):
-                guard rest.isEmpty else { throw .message(.cut) }
-                try finish()
+                finish()
                 return .end(trailers)
 
-            case .length, .chunkLine, .chunkData, .chunkEnd, .trailers, .untilClose:
+            case .body:
                 throw .message(.cut)
             }
         }
@@ -122,13 +118,9 @@
             return .message(.head(head), consumed: bytes.count)
         }
 
-        mutating func finish() throws(Error) {
+        mutating func finish() {
             frame.phase = .head
-            do throws(IETF.RFC.`9112`.Connection.Server.Error) {
-                try connection.apply(.end)
-            } catch {
-                throw .connection(error)
-            }
+            connection.finish()
         }
     }
 #endif

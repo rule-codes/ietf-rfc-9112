@@ -61,5 +61,26 @@
             }
             #expect(buffer.isEmpty)
         }
+
+        @Test(arguments: [
+            ("HTTP/1 200 OK", IETF.RFC.`9112`.Response.Line.Error.version(.number("1"))),
+            ("HTTP/1.1", .expectedSpace),
+            ("HTTP/1.1 20 OK", .status("20")),
+            ("HTTP/1.1 2x0 OK", .status("2x0")),
+            ("HTTP/1.1 099 OK", .statusOutOfRange(99)),
+            ("HTTP/1.1 600 OK", .statusOutOfRange(600)),
+        ])
+        func `a line names the part that is at fault`(line: String, error: IETF.RFC.`9112`.Response.Line.Error) {
+            var input = bytes(line)[...]
+            #expect(throws: error) { try IETF.RFC.`9112`.Response.Line.coder.parse(&input) }
+        }
+
+        @Test
+        func `an empty reason after its space is none`() throws {
+            var input = bytes("HTTP/1.1 599 ")[...]
+            let line = try IETF.RFC.`9112`.Response.Line.coder.parse(&input)
+            #expect(line.status == IETF.RFC.`9110`.Status(599))
+            #expect(line.reason == nil)
+        }
     }
 #endif

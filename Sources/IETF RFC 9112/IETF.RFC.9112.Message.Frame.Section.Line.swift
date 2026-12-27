@@ -13,7 +13,7 @@
 
             case blank
 
-            case value(from: Int)
+            case value
         }
     }
 #endif

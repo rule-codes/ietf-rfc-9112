@@ -58,14 +58,22 @@ extension IETF.RFC.`9112`.Connection.Client {
 
         case .end:
             guard case .body = state else { throw .unexpectedEnd }
-            state = closesAfterMessage ? .finished : .head
-            closesAfterMessage = false
+            finish()
 
         case .close:
-            closed = true
-            if case .body(.untilClose) = state {
-                state = .finished
-            }
+            close()
+        }
+    }
+
+    mutating func finish() {
+        state = closesAfterMessage ? .finished : .head
+        closesAfterMessage = false
+    }
+
+    mutating func close() {
+        closed = true
+        if case .body(.untilClose) = state {
+            state = .finished
         }
     }
 }

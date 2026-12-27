@@ -38,6 +38,15 @@ struct `HTTP.Message.Sink Tests` {
     }
 
     @Test
+    func `a status line in HTTP 1 1 names its version`() {
+        var sink = Text()
+
+        sink.statusLine(version: (1, 1), code: 404, reason: "Not Found")
+
+        #expect(sink.text == "HTTP/1.1 404 Not Found\r\n")
+    }
+
+    @Test
     func `a chunked body ends with the last chunk and its trailers`() {
         var sink = Text()
 

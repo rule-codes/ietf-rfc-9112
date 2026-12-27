@@ -82,6 +82,27 @@
                 try IETF.RFC.`9112`.Request.Head.coder.parse(&input)
             }
         }
+
+        @Test(arguments: [
+            ("G(T / HTTP/1.1\r\n\r\n", IETF.RFC.`9112`.Request.Head.Error.line(.invalidMethod("G(T"))),
+            ("GET / HTTP/1.1\r\nHost\r\n\r\n", .field(.missingColon)),
+            ("POST / HTTP/1.1\r\nContent-Length: x\r\n\r\n", .contentLength("x")),
+            ("POST / HTTP/1.1\r\nTransfer-Encoding: ,\r\n\r\n", .transferEncoding(",")),
+            ("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\nContent-Length: 1\r\n\r\n", .length(.transferEncodingWithContentLength)),
+        ])
+        func `a head names the part that is at fault`(head: String, error: IETF.RFC.`9112`.Request.Head.Error) {
+            var input = bytes(head)[...]
+            #expect(throws: error) { try IETF.RFC.`9112`.Request.Head.coder.parse(&input) }
+        }
+
+        @Test
+        func `a head with a field that would end its line is not written`() {
+            let field = IETF.RFC.`9110`.Field(name: .host, value: IETF.RFC.`9110`.Field.Value(unchecked: "a\r\nb"))
+            var buffer: [Byte] = []
+            #expect(throws: IETF.RFC.`9112`.Request.Head.Error.field(.value("a\r\nb"))) {
+                try IETF.RFC.`9112`.Request.Head.coder.serialize(.init(line: .init(method: .get, target: .asterisk), headers: [field]), into: &buffer)
+            }
+        }
     }
 
     @Suite
@@ -116,6 +137,45 @@
             try IETF.RFC.`9112`.Response.Head.coder.serialize(head, into: &buffer)
 
             #expect(text(buffer) == source)
+        }
+
+        @Test(arguments: [
+            ("HTTP/1 200 OK\r\n\r\n", IETF.RFC.`9112`.Response.Head.Error.line(.version(.number("1")))),
+            ("HTTP/1.1 200 OK\rA: b\r\n\r\n", .expectedTerminator),
+            ("HTTP/1.1 200 OK\r\nA: b\r\r\n", .expectedTerminator),
+            ("HTTP/1.1 200 OK\r\nHost\r\n\r\n", .field(.missingColon)),
+            ("HTTP/1.1 200 OK\r\nContent-Length: x\r\n\r\n", .contentLength("x")),
+            ("HTTP/1.1 200 OK\r\nTransfer-Encoding: a b\r\n\r\n", .transferEncoding("a b")),
+            ("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 1\r\n\r\n", .length(.transferEncodingWithContentLength)),
+        ])
+        func `a head names the part that is at fault`(head: String, error: IETF.RFC.`9112`.Response.Head.Error) {
+            var input = bytes(head)[...]
+            #expect(throws: error) { try IETF.RFC.`9112`.Response.Head.coder.parse(&input) }
+        }
+
+        @Test
+        func `a head with fields round trips`() throws {
+            let source = "HTTP/1.1 200 OK\r\nContent-Length: 3\r\nA: b\r\n\r\n"
+            var input = bytes(source)[...]
+            let head = try IETF.RFC.`9112`.Response.Head.coder.parse(&input)
+
+            var buffer: [Byte] = []
+            try IETF.RFC.`9112`.Response.Head.coder.serialize(head, into: &buffer)
+
+            #expect(text(buffer) == source)
+        }
+
+        @Test
+        func `a head with a reason or a field that would end its line is not written`() {
+            let reason = IETF.RFC.`9110`.Status.Reason(bytes("a\r\nb"))
+            let field = IETF.RFC.`9110`.Field(name: .host, value: IETF.RFC.`9110`.Field.Value(unchecked: "a\r\nb"))
+            var buffer: [Byte] = []
+            #expect(throws: IETF.RFC.`9112`.Response.Head.Error.line(.reason(reason))) {
+                try IETF.RFC.`9112`.Response.Head.coder.serialize(.init(line: .init(status: .ok, reason: reason)), into: &buffer)
+            }
+            #expect(throws: IETF.RFC.`9112`.Response.Head.Error.field(.value("a\r\nb"))) {
+                try IETF.RFC.`9112`.Response.Head.coder.serialize(.init(line: .init(status: .ok), headers: [field]), into: &buffer)
+            }
         }
     }
 #endif

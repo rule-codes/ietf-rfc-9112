@@ -36,5 +36,6 @@ struct `HTTP.Transfer.Encoding Tests` {
     func `a list of codings reads as written and an empty one is not chunked`() {
         #expect(IETF.RFC.`9112`.Transfer.Encoding.list([.gzip, .chunked]).description == "gzip, chunked")
         #expect(!IETF.RFC.`9112`.Transfer.Encoding.list([]).isChunkedFinal)
+        #expect(!IETF.RFC.`9112`.Transfer.Encoding.list([.chunked]).isChunked)
     }
 }
