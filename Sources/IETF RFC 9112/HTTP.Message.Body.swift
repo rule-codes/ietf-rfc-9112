@@ -1,4 +1,4 @@
 extension IETF.RFC.`9112`.Message {
 
-    @frozen public enum Body {}
+    public enum Body {}
 }

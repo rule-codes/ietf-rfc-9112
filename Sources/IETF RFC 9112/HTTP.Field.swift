@@ -1,3 +1,3 @@
 extension IETF.RFC.`9112` {
-    @frozen public enum Field {}
+    public enum Field {}
 }
