@@ -44,7 +44,7 @@
                     if first == nil || lines > 0 {
                         try field(byte, limits: limits)
                     } else if request {
-                        try target(byte, limits: limits)
+                        try requestLine(input, limits: limits)
                     }
                     index += 1
                     continue
@@ -78,10 +78,18 @@
             return nil
         }
 
-        private mutating func target(_ byte: UInt8, limits: IETF.RFC.`9112`.Message.Limits) throws(IETF.RFC.`9112`.Message.Error) {
+        private mutating func requestLine(
+            _ input: Span<Byte>,
+            limits: IETF.RFC.`9112`.Message.Limits
+        ) throws(IETF.RFC.`9112`.Message.Error) {
+            let byte = input[index].bitPattern
             if byte == 0x20 {
+                guard index > 0 else { throw .request(.line(.emptyMethod)) }
                 spaces += 1
                 targetStart = index + 1
+            } else if spaces == 0, !IETF.RFC.`9110`.Token.isTchar(byte) {
+                let method = String(decoding: (0...index).map { input[$0].bitPattern }, as: UTF8.self)
+                throw .request(.line(.invalidMethod(method)))
             } else if spaces == 1, index &- targetStart >= Int(clamping: limits.requestTarget) {
                 throw .requestTargetTooLong(limit: limits.requestTarget)
             }

@@ -477,6 +477,28 @@
             #expect(met.clean)
         }
 
+        @Test(arguments: [("\u{0}", "\u{0}"), ("\u{0} / HTTP/1.1", "\u{0}"), ("\r\n\t", "\t"), ("G(T", "G(")])
+        func `a byte that no method holds fails before the line ends`(text: String, method: String) async {
+            for piece in [1, 4096] {
+                let got = await read(Server(), bytes(text), piece: piece)
+                #expect(got.error == .message(.request(.line(.invalidMethod(method)))))
+            }
+        }
+
+        @Test
+        func `a space that begins the request line fails before the line ends`() async {
+            let got = await read(Server(), bytes(" "))
+            #expect(got.error == .message(.request(.line(.emptyMethod))))
+        }
+
+        @Test
+        func `a byte that no method holds fails behind a complete request`() async throws {
+            let text = "GET / HTTP/1.1\r\nHost: a\r\n\r\n"
+            let got = await read(Server(), bytes(text + "\u{0}"))
+            #expect(got.events == [.head(try request(text)), .end(Trailers())])
+            #expect(got.error == .message(.request(.line(.invalidMethod("\u{0}")))))
+        }
+
         @Test
         func `a chunk line that starts with no digit fails before it ends`() async {
             let got = await read(Server(), bytes("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\nxyz"))
