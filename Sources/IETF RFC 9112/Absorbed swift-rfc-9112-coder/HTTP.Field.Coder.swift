@@ -48,11 +48,8 @@
                 throw .name(error)
             }
 
-            do throws(IETF.RFC.`9110`.Field.Error) {
-                return IETF.RFC.`9110`.Field(name: name, value: try IETF.RFC.`9110`.Field.Value(value))
-            } catch {
-                throw .value(Scanning.text(value))
-            }
+            guard !value.contains(where: { Scanning.isForbidden($0.bitPattern) }) else { throw .value(Scanning.text(value)) }
+            return IETF.RFC.`9110`.Field(name: name, value: IETF.RFC.`9110`.Field.Value(received: value))
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {

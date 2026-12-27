@@ -89,6 +89,14 @@
             }
         }
 
+        @Test(arguments: [0x01, 0x0B, 0x7F] as [UInt8])
+        func `a received value keeps another control character`(_ control: UInt8) throws {
+            var input = (bytes("X-Name: a") + [Byte(bitPattern: control), Byte(bitPattern: 0x62)])[...]
+            let field = try IETF.RFC.`9112`.Field.coder.parse(&input)
+
+            #expect(field.value.bytes == bytes("a") + [Byte(bitPattern: control), Byte(bitPattern: 0x62)])
+        }
+
         @Test(arguments: ["kept\r\nX-Other: marked", "kept\nmarked", "kept\rmarked", "kept\u{0}marked"])
         func `a value with CR, LF or NUL is not written`(_ value: String) {
             let field = IETF.RFC.`9110`.Field(name: .host, value: IETF.RFC.`9110`.Field.Value(unchecked: value))
