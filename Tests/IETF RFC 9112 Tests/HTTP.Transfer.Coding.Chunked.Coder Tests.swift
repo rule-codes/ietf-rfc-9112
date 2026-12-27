@@ -247,5 +247,49 @@
             #expect(result.data.count == 16)
             #expect(result.extensions == [[.init(name: "a", value: "b")]])
         }
+
+        @Test
+        func `a chunk size is the hexadecimal number before its extensions`() throws {
+            for size in 1...300 {
+                for digits in [String(size, radix: 16), String(size, radix: 16, uppercase: true), "00" + String(size, radix: 16)] {
+                    for rest in ["", ";", ";a=b", " \t;a"] {
+                        let data = [Byte](repeating: Byte(bitPattern: 0x61), count: size)
+                        var input = (bytes(digits + rest + "\r\n") + data + bytes("\r\n0\r\n\r\n"))[...]
+                        #expect(try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input).data == data, "\(digits)\(rest)")
+                    }
+                }
+            }
+        }
+
+        @Test
+        func `an octet begins a chunk size exactly where it is a hexadecimal digit`() {
+            for octet in UInt8.min...UInt8.max {
+                var input = ([Byte(bitPattern: octet)] + bytes("0\r\n"))[...]
+                let isDigit = octet < 0x80 && Character(Unicode.Scalar(octet)).isHexDigit
+                let error: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error =
+                    switch octet {
+                    case 0x30: .invalidFormat
+                    case 0x0A, 0x0D: .missingCRLF
+                    default: isDigit ? .incompleteChunk : .invalidChunkSize
+                    }
+                #expect(throws: error, "\(octet)") { try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input) }
+            }
+        }
+
+        @Test(arguments: ["7fffffffffffffff", "7FFFFFFFFFFFFFFE", "00007fffffffffffffff"])
+        func `a size up to the largest count is read`(line: String) {
+            var input = bytes(line + "\r\n")[...]
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.incompleteChunk) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
+        }
+
+        @Test(arguments: ["", " ;", "5 ", " 5", " 5;", "1 2;", "g", "-1", "+1", "0x1", "8000000000000000", "ffffffffffffffff", "10000000000000000"])
+        func `a line without a size that a count holds is refused`(line: String) {
+            var input = bytes(line + "\r\n")[...]
+            #expect(throws: IETF.RFC.`9112`.Transfer.Coding.Chunked.Error.invalidChunkSize) {
+                try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            }
+        }
     }
 #endif

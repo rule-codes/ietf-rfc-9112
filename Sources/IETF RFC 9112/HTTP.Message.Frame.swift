@@ -26,12 +26,12 @@
             request: Bool = false
         ) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
             try section.bytes(
-                    of: input,
-                    first: (limits.startLine, .headSectionTooLong(limit: limits.startLine)),
-                    rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection)),
-                    request: request,
-                    limits: limits
-                )
+                of: input,
+                first: (limits.startLine, .headSectionTooLong(limit: limits.startLine)),
+                rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection)),
+                request: request,
+                limits: limits
+            )
         }
 
         mutating func open(_ length: IETF.RFC.`9112`.Message.Body.Length) {

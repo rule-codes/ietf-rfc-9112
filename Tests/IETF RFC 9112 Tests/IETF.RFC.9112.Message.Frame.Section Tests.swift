@@ -6,7 +6,7 @@
     @testable import IETF_RFC_9112
 
     @Suite
-    struct `HTTP.Message.Frame.Section Tests` {
+    struct `IETF.RFC.9112.Message.Frame.Section Tests` {
 
         private typealias Section = IETF.RFC.`9112`.Message.Frame.Section
 
