@@ -53,7 +53,6 @@ let package = Package(
                 .trait(name: "Append", condition: .when(traits: ["Coder"])),
                 .trait(name: "Choice", condition: .when(traits: ["Coder"])),
                 .trait(name: "Either", condition: .when(traits: ["Coder"])),
-                .trait(name: "FlatMap", condition: .when(traits: ["Coder"])),
                 .trait(name: "Iterator", condition: .when(traits: ["Coder"])),
                 .trait(name: "IteratorLeaves", condition: .when(traits: ["Coder"])),
                 .trait(name: "Map", condition: .when(traits: ["Coder"])),
