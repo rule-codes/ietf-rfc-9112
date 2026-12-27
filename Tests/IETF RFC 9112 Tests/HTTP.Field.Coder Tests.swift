@@ -152,5 +152,12 @@
             var input = bytes("X: \t \r\n")[...]
             #expect(try IETF.RFC.`9112`.Field.coder.parse(&input).value.text.isEmpty)
         }
+
+        @Test(arguments: ["\r\nB: c", "\rB: c", "\r", "\n", "\nB: c", ""])
+        func `a field line leaves all that follows its value`(rest: String) throws {
+            var input = bytes("A: b\(rest)")[...]
+            #expect(try IETF.RFC.`9112`.Field.coder.parse(&input).value.text == "b")
+            #expect(text(Array(input)) == rest)
+        }
     }
 #endif

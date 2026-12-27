@@ -85,6 +85,8 @@
 
         @Test(arguments: [
             ("G(T / HTTP/1.1\r\n\r\n", IETF.RFC.`9112`.Request.Head.Error.line(.invalidMethod("G(T"))),
+            ("GET / HTTP/1.1", .expectedTerminator),
+            ("GET / HTTP/1.1\r\nHost: a", .expectedTerminator),
             ("GET / HTTP/1.1\r\nHost\r\n\r\n", .field(.missingColon)),
             ("POST / HTTP/1.1\r\nContent-Length: x\r\n\r\n", .contentLength("x")),
             ("POST / HTTP/1.1\r\nTransfer-Encoding: ,\r\n\r\n", .transferEncoding(",")),

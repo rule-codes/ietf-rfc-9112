@@ -76,6 +76,13 @@
         }
 
         @Test
+        func `a line without a space after its status ends there`() throws {
+            var input = bytes("HTTP/1.1 204\r\nA: b")[...]
+            #expect(try IETF.RFC.`9112`.Response.Line.coder.parse(&input).reason == nil)
+            #expect(text(Array(input)) == "\r\nA: b")
+        }
+
+        @Test
         func `an empty reason after its space is none`() throws {
             var input = bytes("HTTP/1.1 599 ")[...]
             let line = try IETF.RFC.`9112`.Response.Line.coder.parse(&input)

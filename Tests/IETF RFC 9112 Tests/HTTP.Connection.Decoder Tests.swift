@@ -428,6 +428,46 @@
         }
 
         @Test
+        func `a section over its limit fails before it ends, each by its own limit`() async {
+            var limits = IETF.RFC.`9112`.Message.Limits.default
+            limits.fieldSection = 4
+            limits.trailerSection = 4
+            let line = await read(Server(limits: limits), bytes("GET /abcdefgh"))
+            #expect(line.error == .message(.cut))
+            let head = await read(Server(limits: limits), bytes("GET / HTTP/1.1\r\nA: bcdef"))
+            #expect(head.error == .message(.headSectionTooLong(limit: 4)))
+            limits.fieldSection = 64
+            let trailers = await read(Server(limits: limits), bytes("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\nA: bcdef"))
+            #expect(trailers.error == .message(.trailerSectionTooLong(limit: 4)))
+        }
+
+        @Test
+        func `a limit of zero refuses the first octet of a name and of a value`() async {
+            let request = bytes("GET / HTTP/1.1\r\nA: b\r\n\r\n")
+            var limits = IETF.RFC.`9112`.Message.Limits.default
+            limits.fieldValue = 0
+            #expect(await read(Server(limits: limits), request).error == .message(.fieldValueTooLong(limit: 0)))
+            limits.fieldName = 0
+            #expect(await read(Server(limits: limits), request).error == .message(.fieldNameTooLong(limit: 0)))
+        }
+
+        @Test
+        func `what follows a colon that begins its line is a value and no name`() async {
+            var limits = IETF.RFC.`9112`.Message.Limits.default
+            limits.fieldName = 3
+            let got = await read(Server(limits: limits), bytes("GET / HTTP/1.1\r\n:abcdef\r\n\r\n"))
+            #expect(got.error == .message(.request(.field(.emptyName))))
+        }
+
+        @Test
+        func `requests with a chunked body follow each other on one connection`() async {
+            let request = "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n0\r\n\r\n"
+            let got = await read(Server(), bytes(request + request))
+            #expect(got.clean)
+            #expect(got.events.count == 6)
+        }
+
+        @Test
         func `a request target over its limit fails before the line ends`() async {
             var limits = IETF.RFC.`9112`.Message.Limits.default
             limits.requestTarget = 4

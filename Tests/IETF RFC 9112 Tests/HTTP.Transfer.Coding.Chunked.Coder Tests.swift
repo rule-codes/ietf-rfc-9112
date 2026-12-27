@@ -239,5 +239,13 @@
             let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
             #expect(result.extensions == [[.init(name: "a", value: "b"), .init(name: "c")], [.init(name: "last")]])
         }
+
+        @Test
+        func `an extension begins after the whole size`() throws {
+            var input = bytes("10;a=b\r\n0123456789abcdef\r\n0\r\n\r\n")[...]
+            let result = try IETF.RFC.`9112`.Transfer.Coding.Chunked.coder.parse(&input)
+            #expect(result.data.count == 16)
+            #expect(result.extensions == [[.init(name: "a", value: "b")]])
+        }
     }
 #endif

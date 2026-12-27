@@ -38,4 +38,10 @@ struct `HTTP.Transfer.Encoding Tests` {
         #expect(!IETF.RFC.`9112`.Transfer.Encoding.list([]).isChunkedFinal)
         #expect(!IETF.RFC.`9112`.Transfer.Encoding.list([.chunked]).isChunked)
     }
+
+    @Test
+    func `a single coding counts as chunked once, and any other as none`() {
+        #expect(IETF.RFC.`9112`.Transfer.Encoding.chunked.chunkedCount == 1)
+        #expect(IETF.RFC.`9112`.Transfer.Encoding.gzip.chunkedCount == 0)
+    }
 }
