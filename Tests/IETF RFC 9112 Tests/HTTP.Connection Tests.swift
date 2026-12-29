@@ -140,6 +140,18 @@ struct `HTTP.Connection.Client Tests` {
     }
 
     @Test
+    func `an HTTP 1 0 answer finishes the connection unless it asks to keep it`() throws {
+        let head = IETF.RFC.`9112`.Response.Head(line: .init(version: http10, status: .ok), headers: [], length: .length(0))
+        for option in [nil, IETF.RFC.`9112`.Connection.keepAlive] {
+            var client = IETF.RFC.`9112`.Connection.Client()
+            client.expect(.get)
+            try client.apply(.head(head, connection: option))
+            try client.apply(.end)
+            #expect(client.isReusable == (option != nil))
+        }
+    }
+
+    @Test
     func `a tunnel leaves the connection unusable for messages`() throws {
         var client = IETF.RFC.`9112`.Connection.Client()
         client.expect(.connect)
@@ -228,6 +240,17 @@ struct `HTTP.Connection.Server Tests` {
 
         #expect(server.state == .finished)
         #expect(!server.isReusable)
+    }
+
+    @Test
+    func `an HTTP 1 0 request finishes the connection unless it asks to keep it`() throws {
+        let head = IETF.RFC.`9112`.Request.Head(line: .init(method: .get, target: .asterisk, version: http10))
+        for option in [nil, IETF.RFC.`9112`.Connection.keepAlive] {
+            var server = IETF.RFC.`9112`.Connection.Server()
+            try server.apply(.head(head, connection: option))
+            try server.apply(.end)
+            #expect(server.isReusable == (option != nil))
+        }
     }
 
     @Test

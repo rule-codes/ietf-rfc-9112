@@ -53,7 +53,7 @@ extension IETF.RFC.`9112`.Connection.Client {
             let status = head.line.status
             if status.isInformational && status.code != 101 { return }
             expected.removeFirst()
-            closesAfterMessage = connection?.hasClose ?? false
+            closesAfterMessage = !(connection ?? IETF.RFC.`9112`.Connection(options: [])).persists(over: head.line.version)
             state = head.length == .tunnel || status.code == 101 ? .tunnelled : .body(head.length)
 
         case .end:

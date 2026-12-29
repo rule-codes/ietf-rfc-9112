@@ -105,13 +105,15 @@ let package = Package(
                 .target(name: "IETF RFC 9112"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["Coder"])),
                 .product(name: "Stream Test Support", package: "stream", condition: .when(traits: ["Coder"])),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]

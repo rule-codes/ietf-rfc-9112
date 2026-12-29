@@ -43,7 +43,7 @@ extension IETF.RFC.`9112`.Connection.Server {
             case .untilClose, .tunnel: throw .closeDelimitedRequest
             case .none, .length, .chunked: break
             }
-            closesAfterMessage = connection?.hasClose ?? false
+            closesAfterMessage = !(connection ?? IETF.RFC.`9112`.Connection(options: [])).persists(over: head.line.version)
             state = .body(head.length)
 
         case .end:
