@@ -6,7 +6,8 @@ import IETF_RFC_9112
 /// first byte chooses the size of a piece. A body the decoder reads is read by the coder with the same bytes.
 @c(LLVMFuzzerTestOneInput)
 public func fuzz(_ data: UnsafePointer<UInt8>?, _ size: Int) -> CInt {
-    var body = unsafe input(data, size)
+    // SAFETY: libFuzzer gives `size` bytes at `data`, alive for this call.
+    var body = unsafe [Byte](bitPatterns: UnsafeBufferPointer(start: data, count: size))
     guard !body.isEmpty else { return 0 }
     let piece = Int(body.removeFirst().bitPattern) % 64 + 1
 

@@ -7,7 +7,8 @@ import IETF_RFC_9112
 /// and the line written from it reads again.
 @c(LLVMFuzzerTestOneInput)
 public func fuzz(_ data: UnsafePointer<UInt8>?, _ size: Int) -> CInt {
-    let bytes = unsafe input(data, size)
+    // SAFETY: libFuzzer gives `size` bytes at `data`, alive for this call.
+    let bytes = unsafe [Byte](bitPatterns: UnsafeBufferPointer(start: data, count: size))
 
     for policy in [IETF.RFC.`9112`.Field.ObsFold.Policy.rejected, .space, .discard] {
         let coder = IETF.RFC.`9112`.Field.Coder<ArraySlice<Byte>, [Byte]>(policy: policy)

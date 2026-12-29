@@ -6,7 +6,8 @@ import IETF_RFC_9112
 /// give the same events and refuse the same bytes, and no header holds CR, LF or NUL.
 @c(LLVMFuzzerTestOneInput)
 public func fuzz(_ data: UnsafePointer<UInt8>?, _ size: Int) -> CInt {
-    var bytes = unsafe input(data, size)
+    // SAFETY: libFuzzer gives `size` bytes at `data`, alive for this call.
+    var bytes = unsafe [Byte](bitPatterns: UnsafeBufferPointer(start: data, count: size))
     guard !bytes.isEmpty else { return 0 }
     let piece = Int(bytes.removeFirst().bitPattern) % 64 + 1
 
