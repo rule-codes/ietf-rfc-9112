@@ -68,4 +68,7 @@
             buffer.append(contentsOf: reason.bytes)
         }
     }
+
+    extension IETF.RFC.`9112`.Response.Line.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9112`.Response.Line.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

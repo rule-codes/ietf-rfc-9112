@@ -79,4 +79,7 @@
             Scanning.append(IETF.RFC.`9112`.Version.text(output.version), to: &buffer)
         }
     }
+
+    extension IETF.RFC.`9112`.Request.Line.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9112`.Request.Line.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

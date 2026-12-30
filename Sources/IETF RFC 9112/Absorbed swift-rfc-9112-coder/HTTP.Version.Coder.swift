@@ -71,4 +71,7 @@
             unit.flatMap { IETF.RFC.`9110`.Version.Digit(rawValue: UInt($0 ^ 0x30)) }
         }
     }
+
+    extension IETF.RFC.`9112`.Version.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9112`.Version.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

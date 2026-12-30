@@ -90,4 +90,7 @@
             }
         }
     }
+
+    extension IETF.RFC.`9112`.Response.Head.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`9112`.Response.Head.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif
