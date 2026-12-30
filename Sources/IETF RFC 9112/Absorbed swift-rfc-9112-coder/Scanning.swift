@@ -1,6 +1,7 @@
 #if Coder
     import Byte
     import Cursor
+    import IETF_RFC_9110
 
     enum Scanning {}
 
@@ -39,6 +40,35 @@
                 size = shifted | digit
             }
             return blank ? nil : size
+        }
+
+        static func isChunkExtension(_ line: Span<Byte>) -> Bool {
+            var start = 0
+            while start < line.count, line[start].bitPattern != 0x3B { start += 1 }
+            guard start < line.count else { return true }
+            var bytes: [Byte] = []
+            bytes.reserveCapacity(line.count - start)
+            for index in start..<line.count { bytes.append(line[index]) }
+            var input = bytes[...]
+            while !input.isEmpty {
+                input = input.drop(while: isWhitespace)
+                guard input.popFirst()?.bitPattern == 0x3B else { return false }
+                input = input.drop(while: isWhitespace)
+                do throws(IETF.RFC.`9110`.Token.Error) {
+                    _ = try IETF.RFC.`9110`.Token.Coder<ArraySlice<Byte>, [Byte]>().parse(&input)
+                } catch {
+                    return false
+                }
+                var value = input.drop(while: isWhitespace)
+                guard value.popFirst()?.bitPattern == 0x3D else { continue }
+                input = value.drop(while: isWhitespace)
+                do throws(IETF.RFC.`9110`.Parameter.Error) {
+                    _ = try IETF.RFC.`9110`.Parameter.Octets<ArraySlice<Byte>, [Byte]>().parse(&input)
+                } catch {
+                    return false
+                }
+            }
+            return true
         }
 
         static func take<Input: Cursor.`Protocol`<Byte, Never>>(

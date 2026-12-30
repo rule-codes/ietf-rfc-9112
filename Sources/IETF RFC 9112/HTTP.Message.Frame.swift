@@ -133,7 +133,9 @@
             guard input[end].bitPattern == 0x0D else { throw .chunked(.missingCRLF) }
             guard end + 1 < input.count else { return nil }
             guard input[end + 1].bitPattern == 0x0A else { throw .bareCarriageReturn }
-            guard let size = Scanning.chunkSize(input.extracting(0..<end)) else { throw .chunked(.invalidChunkSize) }
+            let line = input.extracting(0..<end)
+            guard let size = Scanning.chunkSize(line) else { throw .chunked(.invalidChunkSize) }
+            guard Scanning.isChunkExtension(line) else { throw .chunked(.invalidExtension) }
             return (Cardinal(size.magnitude), Cardinal((end + 2).magnitude))
         }
 

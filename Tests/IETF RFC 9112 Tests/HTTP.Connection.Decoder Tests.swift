@@ -294,6 +294,12 @@
         @Test(
             arguments: [
                 ("5\nhello\r\n0\r\n\r\n", IETF.RFC.`9112`.Message.Error.chunked(.missingCRLF)),
+                ("5;\r\nhello\r\n0\r\n\r\n", .chunked(.invalidExtension)),
+                ("5;\u{301}x\r\nhello\r\n0\r\n\r\n", .chunked(.invalidExtension)),
+                ("5;a b\r\nhello\r\n0\r\n\r\n", .chunked(.invalidExtension)),
+                ("5;a=\r\nhello\r\n0\r\n\r\n", .chunked(.invalidExtension)),
+                ("5;a=\"x\r\nhello\r\n0\r\n\r\n", .chunked(.invalidExtension)),
+                ("5;a \r\nhello\r\n0\r\n\r\n", .chunked(.invalidExtension)),
                 ("5;a=b\nhello\r\n0\r\n\r\n", .chunked(.missingCRLF)),
                 ("5;a=\"x\ny\"\r\nhello\r\n0\r\n\r\n", .chunked(.missingCRLF)),
                 ("5\r\nhello\n0\r\n\r\n", .chunked(.missingCRLF)),
@@ -315,7 +321,7 @@
             }
         }
 
-        @Test(arguments: ["5;a=b", "5 ;a=b", "5;\u{301}x", "5;x=\"\u{FF}\""])
+        @Test(arguments: ["5;a=b", "5 ;a=b", "5; a = b ;c", "5;x=\"\u{FF}\""])
         func `a chunk extension is passed over, octet for octet`(line: String) async {
             let head = "POST /a HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n"
             let got = await read(Server(), bytes(head + line + "\r\nhello\r\n0\r\n\r\n"))

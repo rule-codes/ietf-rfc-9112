@@ -21,8 +21,6 @@
                 "llhttp stops at the preface of HTTP/2. The decoder reads its first lines as a request PRI and refuses what follows."
             case emptyLineBeforeStatus =
                 "The client decoder takes no empty line before a status line; RFC 9112 section 2.2 asks that only of a server, before a request line."
-            case chunkExtension =
-                "The decoder passes a chunk extension over without reading its grammar, so one that RFC 9112 section 7.1.1 does not produce is not refused."
             case fragment =
                 "A request target of RFC 9112 section 3.2 has no fragment."
             case characterOfTarget =

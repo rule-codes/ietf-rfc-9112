@@ -56,12 +56,6 @@
                 "response/pipelining.md:7",
                 "response/sample.md:698",
             ],
-            .chunkExtension: [
-                "request/transfer-encoding.md:384",
-                "request/transfer-encoding.md:480",
-                "response/transfer-encoding.md:310",
-                "response/transfer-encoding.md:407",
-            ],
             .fragment: [
                 "request/transfer-encoding.md:838",
                 "request/transfer-encoding.md:880",
