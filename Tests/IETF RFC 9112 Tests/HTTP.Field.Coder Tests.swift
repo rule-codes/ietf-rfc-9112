@@ -167,5 +167,32 @@
             #expect(try IETF.RFC.`9112`.Field.coder.parse(&input).value.text == "b")
             #expect(text(Array(input)) == rest)
         }
+
+        @Test(arguments: ["caf\u{E9}", "a \u{1F600}", "a long value of more than fifteen bytes"])
+        func `a value keeps its text without the white space around it`(value: String) throws {
+            var input = bytes("X: \t\(value)\t \r\nB: c")[...]
+
+            let field = try IETF.RFC.`9112`.Field.coder.parse(&input)
+
+            #expect(field.value == IETF.RFC.`9110`.Field.Value(unchecked: value))
+            #expect(text(Array(input)) == "\r\nB: c")
+        }
+
+        @Test
+        func `a line that goes on is refused before its name and its value are`() {
+            var input = bytes("Ho(st: a\u{0}\r\n b")[...]
+
+            #expect(throws: IETF.RFC.`9112`.Field.Error.obsoleteLineFolding) { try IETF.RFC.`9112`.Field.coder.parse(&input) }
+        }
+
+        @Test
+        func `an empty value with a continuation is that continuation after a space`() throws {
+            var input = bytes("X:\r\n b\r\n\tc\r\n")[...]
+
+            let field = try IETF.RFC.`9112`.Field.Coder<ArraySlice<Byte>, [Byte]>(policy: .space).parse(&input)
+
+            #expect(field.value.text == "b c")
+            #expect(text(Array(input)) == "\r\n")
+        }
     }
 #endif

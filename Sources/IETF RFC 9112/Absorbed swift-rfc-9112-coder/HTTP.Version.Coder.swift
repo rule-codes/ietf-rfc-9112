@@ -8,7 +8,7 @@
 
     extension IETF.RFC.`9112`.Version {
 
-        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public init() {}
         }
@@ -16,7 +16,7 @@
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
-    extension IETF.RFC.`9112`.Version.Coder {
+    extension IETF.RFC.`9112`.Version.Coder where Input: ~Copyable & ~Escapable {
 
         public typealias Output = IETF.RFC.`9110`.Version
 

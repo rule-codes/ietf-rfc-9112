@@ -19,18 +19,18 @@
             var line = Section()
             line.index = .max
             #expect(throws: IETF.RFC.`9112`.Message.Error.cut) {
-                try line.bytes(of: [Byte]().span, first: Self.bound, rest: Self.bound, limits: Self.limits)
+                try line.end(of: [Byte]().span, first: Self.bound, rest: Self.bound, limits: Self.limits)
             }
             line.lineStart = 1
-            #expect(try line.bytes(of: [Byte]().span, first: Self.bound, rest: Self.bound, limits: Self.limits) == nil)
+            #expect(try line.end(of: [Byte]().span, first: Self.bound, rest: Self.bound, limits: Self.limits) == nil)
 
             var section = Section()
             section.index = .max
             #expect(throws: IETF.RFC.`9112`.Message.Error.cut) {
-                try section.bytes(of: [Byte]().span, first: nil, rest: Self.bound, limits: Self.limits)
+                try section.end(of: [Byte]().span, first: nil, rest: Self.bound, limits: Self.limits)
             }
             section.firstEnd = 1
-            #expect(try section.bytes(of: [Byte]().span, first: nil, rest: Self.bound, limits: Self.limits) == nil)
+            #expect(try section.end(of: [Byte]().span, first: nil, rest: Self.bound, limits: Self.limits) == nil)
         }
     }
 #endif

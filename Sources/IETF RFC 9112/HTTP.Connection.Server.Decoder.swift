@@ -1,6 +1,7 @@
 #if Coder
     public import Byte
     import Cardinal
+    import Cursor
     public import IETF_RFC_9110
     public import Stream
 
@@ -92,18 +93,18 @@
                 }
             }
 
-            let bytes: [Byte]
+            let end: Int
             do throws(IETF.RFC.`9112`.Message.Error) {
                 guard let found = try frame.head(input, limits: limits, request: true) else { return .more(consumed: 0) }
-                bytes = found
+                end = found
             } catch {
                 throw .message(error)
             }
 
-            var cursor = ArraySlice(bytes)
+            var cursor = Cursor.Span(input.extracting(0..<end))
             let head: IETF.RFC.`9112`.Request.Head
             do throws(IETF.RFC.`9112`.Request.Head.Error) {
-                head = try IETF.RFC.`9112`.Request.Head.Coder<ArraySlice<Byte>, [Byte]>(policy: policy, targets: targets).parse(&cursor)
+                head = try IETF.RFC.`9112`.Request.Head.Coder<Cursor.Span<Byte>, [Byte]>(policy: policy, targets: targets).parse(&cursor)
             } catch {
                 throw .message(.request(error))
             }
@@ -115,7 +116,7 @@
             }
 
             frame.open(head.length)
-            return .message(.head(head), consumed: bytes.count)
+            return .message(.head(head), consumed: end)
         }
 
         mutating func finish() {

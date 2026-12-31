@@ -8,7 +8,7 @@
 
     extension IETF.RFC.`9112`.Field {
 
-        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let policy: IETF.RFC.`9112`.Field.ObsFold.Policy
 
@@ -20,7 +20,7 @@
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
-    extension IETF.RFC.`9112`.Field.Coder {
+    extension IETF.RFC.`9112`.Field.Coder where Input: ~Copyable & ~Escapable {
 
         public typealias Output = IETF.RFC.`9110`.Field
 
@@ -38,18 +38,26 @@
                 throw .whitespaceBeforeColon
             }
 
+            let mark = input.checkpoint
+            if let text = Scanning.trimmedText(&input), !Scanning.isContinued(&input) {
+                return IETF.RFC.`9110`.Field(name: try Self.name(nameText), value: IETF.RFC.`9110`.Field.Value(unchecked: text))
+            }
+            input.seek(to: mark)
+
             var value = Scanning.trimmedLine(&input)
             try fold(&input, into: &value)
 
-            let name: IETF.RFC.`9110`.Field.Name
+            let name = try Self.name(nameText)
+            guard !value.contains(where: { Scanning.isForbidden($0.bitPattern) }) else { throw .value(Scanning.text(value)) }
+            return IETF.RFC.`9110`.Field(name: name, value: IETF.RFC.`9110`.Field.Value(received: value))
+        }
+
+        private static func name(_ text: String) throws(Failure) -> IETF.RFC.`9110`.Field.Name {
             do throws(IETF.RFC.`9110`.Field.Name.Error) {
-                name = try IETF.RFC.`9110`.Field.Name(nameText)
+                return try IETF.RFC.`9110`.Field.Name(text)
             } catch {
                 throw .name(error)
             }
-
-            guard !value.contains(where: { Scanning.isForbidden($0.bitPattern) }) else { throw .value(Scanning.text(value)) }
-            return IETF.RFC.`9110`.Field(name: name, value: IETF.RFC.`9110`.Field.Value(received: value))
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {

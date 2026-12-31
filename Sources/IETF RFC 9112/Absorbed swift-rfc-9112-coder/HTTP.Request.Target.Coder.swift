@@ -9,7 +9,7 @@
 
     extension IETF.RFC.`9112`.Request.Target {
 
-        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let method: IETF.RFC.`9110`.Method
 
@@ -24,27 +24,26 @@
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
-    extension IETF.RFC.`9112`.Request.Target.Coder {
+    extension IETF.RFC.`9112`.Request.Target.Coder where Input: ~Copyable & ~Escapable {
 
         public typealias Output = IETF.RFC.`9112`.Request.Target
 
         public borrowing func parse(_ input: inout Input) throws(IETF.RFC.`9112`.Request.Target.Failure) -> Output {
-            let token = Scanning.take(&input) { byte in
+            let token = Scanning.takeText(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
             return try read(token).target
         }
 
-        func read(_ token: [Byte]) throws(IETF.RFC.`9112`.Request.Target.Failure) -> (target: Output, received: String?) {
-            guard !token.isEmpty else { throw .empty }
-            let arrived = Scanning.text(token)
+        func read(_ arrived: String) throws(IETF.RFC.`9112`.Request.Target.Failure) -> (target: Output, received: String?) {
+            guard !arrived.isEmpty else { throw .empty }
             let text =
                 switch policy {
                 case .rejected: arrived
                 case .encoded: IETF.RFC.`9112`.Request.Target.encoded(arrived, method: method)
                 }
             let target = try IETF.RFC.`9112`.Request.Target(text, method: method)
-            return (target, target.text.utf8.elementsEqual(token.lazy.map(\.bitPattern)) ? nil : arrived)
+            return (target, target.text.utf8.elementsEqual(arrived.utf8) ? nil : arrived)
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(IETF.RFC.`9112`.Request.Target.Failure) {

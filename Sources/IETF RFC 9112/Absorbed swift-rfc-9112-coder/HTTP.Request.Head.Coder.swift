@@ -9,7 +9,7 @@
 
     extension IETF.RFC.`9112`.Request.Head {
 
-        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let policy: IETF.RFC.`9112`.Field.ObsFold.Policy
 
@@ -27,7 +27,7 @@
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
-    extension IETF.RFC.`9112`.Request.Head.Coder {
+    extension IETF.RFC.`9112`.Request.Head.Coder where Input: ~Copyable & ~Escapable {
 
         public typealias Output = IETF.RFC.`9112`.Request.Head
 

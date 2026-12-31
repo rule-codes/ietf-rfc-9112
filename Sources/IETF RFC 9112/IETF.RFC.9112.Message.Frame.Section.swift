@@ -31,13 +31,13 @@
 
         typealias Bound = (limit: Cardinal, error: IETF.RFC.`9112`.Message.Error)
 
-        mutating func bytes(
+        mutating func end(
             of input: Span<Byte>,
             first: Bound?,
             rest: Bound,
             request: Bool = false,
             limits: IETF.RFC.`9112`.Message.Limits
-        ) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
+        ) throws(IETF.RFC.`9112`.Message.Error) -> Int? {
             while index < input.count {
                 let byte = input[index].bitPattern
                 guard byte == 0x0D || byte == 0x0A else {
@@ -61,12 +61,9 @@
                 if opening { firstEnd = index }
                 if !opening && length == 0 {
                     guard index &- firstEnd <= Int(clamping: rest.limit) else { throw rest.error }
-                    let head = input.extracting(first: Cardinal(index.magnitude))
-                    var bytes: [Byte] = []
-                    bytes.reserveCapacity(head.count)
-                    for index in head.indices { bytes.append(head[index]) }
+                    let end = index
                     self = Self()
-                    return bytes
+                    return end
                 }
                 lines += 1
                 lineStart = index

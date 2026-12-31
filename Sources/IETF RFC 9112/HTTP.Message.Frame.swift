@@ -1,6 +1,7 @@
 #if Coder
     import Byte
     import Cardinal
+    import Cursor
     import IETF_RFC_9110
 
     extension IETF.RFC.`9112`.Message {
@@ -24,8 +25,8 @@
             _ input: Span<Byte>,
             limits: IETF.RFC.`9112`.Message.Limits,
             request: Bool = false
-        ) throws(IETF.RFC.`9112`.Message.Error) -> [Byte]? {
-            try section.bytes(
+        ) throws(IETF.RFC.`9112`.Message.Error) -> Int? {
+            try section.end(
                 of: input,
                 first: (limits.startLine, .headSectionTooLong(limit: limits.startLine)),
                 rest: (limits.fieldSection, .headSectionTooLong(limit: limits.fieldSection)),
@@ -92,16 +93,16 @@
 
                 case .trailers:
                     guard
-                        let bytes = try section.bytes(
+                        let end = try section.end(
                             of: rest,
                             first: nil,
                             rest: (limits.trailerSection, .trailerSectionTooLong(limit: limits.trailerSection)),
                             limits: limits
                         )
                     else { return .framing(consumed: input.count - rest.count) }
-                    let trailers = try Self.trailers(bytes, policy: policy)
+                    let trailers = try Self.trailers(rest.extracting(0..<end), policy: policy)
                     phase = .head
-                    rest = rest.extracting(droppingFirst: Cardinal(bytes.count.magnitude))
+                    rest = rest.extracting(droppingFirst: Cardinal(end.magnitude))
                     return .end(trailers, consumed: input.count - rest.count)
                 }
                 phase = .body(body)
@@ -140,15 +141,15 @@
         }
 
         static func trailers(
-            _ bytes: [Byte],
+            _ bytes: Span<Byte>,
             policy: IETF.RFC.`9112`.Field.ObsFold.Policy
         ) throws(IETF.RFC.`9112`.Message.Error) -> IETF.RFC.`9110`.Message.Trailers {
-            var input = ArraySlice(bytes)
+            var input = Cursor.Span(bytes)
             var fields: [IETF.RFC.`9110`.Field] = []
             while !Scanning.terminator(&input) {
                 if fields.isEmpty { fields.reserveCapacity(8) }
                 do throws(IETF.RFC.`9112`.Field.Error) {
-                    fields.append(try IETF.RFC.`9112`.Field.Coder<ArraySlice<Byte>, [Byte]>(policy: policy).parse(&input))
+                    fields.append(try IETF.RFC.`9112`.Field.Coder<Cursor.Span<Byte>, [Byte]>(policy: policy).parse(&input))
                 } catch {
                     throw .trailer(error)
                 }

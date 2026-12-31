@@ -71,7 +71,7 @@
             return true
         }
 
-        static func take<Input: Cursor.`Protocol`<Byte, Never>>(
+        static func take<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool
         ) -> [Byte] {
@@ -82,12 +82,16 @@
             return bytes
         }
 
-        static func takeText<Input: Cursor.`Protocol`<Byte, Never>>(
+        static func takeText<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool
         ) -> String {
             let count = count(&input, while: predicate)
-            return String(unsafeUninitializedCapacity: count) { buffer in
+            return takeText(&input, count: count)
+        }
+
+        private static func takeText<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input, count: Int) -> String {
+            String(unsafeUninitializedCapacity: count) { buffer in
                 var index = 0
                 while index < count, let byte = input.next() {
                     unsafe buffer[index] = byte.bitPattern
@@ -97,7 +101,7 @@
             }
         }
 
-        private static func count<Input: Cursor.`Protocol`<Byte, Never>>(
+        private static func count<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool
         ) -> Int {
@@ -108,11 +112,11 @@
             return count
         }
 
-        static func line<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> [Byte] {
+        static func line<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input) -> [Byte] {
             take(&input) { $0.bitPattern != 0x0D && $0.bitPattern != 0x0A }
         }
 
-        static func terminator<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> Bool {
+        static func terminator<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input) -> Bool {
             let mark = input.checkpoint
             guard let first = input.next() else { return false }
 
@@ -130,7 +134,7 @@
             return true
         }
 
-        static func crlfTerminator<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> Bool {
+        static func crlfTerminator<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input) -> Bool {
             input.next()?.bitPattern == 0x0D && input.next()?.bitPattern == 0x0A
         }
 
@@ -146,7 +150,31 @@
             byte.bitPattern == 0x20 || byte.bitPattern == 0x09
         }
 
-        static func trimmedLine<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> [Byte] {
+        static func trimmedText<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input) -> String? {
+            var mark = input.checkpoint
+            while let byte = input.next(), isWhitespace(byte) { mark = input.checkpoint }
+            input.seek(to: mark)
+            var length = 0
+            var count = 0
+            while let byte = input.next(), byte.bitPattern != 0x0D, byte.bitPattern != 0x0A {
+                guard byte.bitPattern != 0x00, byte.bitPattern < 0x80 else { return nil }
+                length += 1
+                if !isWhitespace(byte) { count = length }
+            }
+            input.seek(to: mark)
+            let text = takeText(&input, count: count)
+            for _ in count..<length { _ = input.next() }
+            return text
+        }
+
+        static func isContinued<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input) -> Bool {
+            let mark = input.checkpoint
+            let isContinued = terminator(&input) && input.next().map(isWhitespace) == true
+            input.seek(to: mark)
+            return isContinued
+        }
+
+        static func trimmedLine<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable>(_ input: inout Input) -> [Byte] {
             var mark = input.checkpoint
             while let byte = input.next(), isWhitespace(byte) { mark = input.checkpoint }
             input.seek(to: mark)

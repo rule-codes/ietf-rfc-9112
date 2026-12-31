@@ -8,7 +8,7 @@
 
     extension IETF.RFC.`9112`.Request.Line {
 
-        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never> & ~Copyable & ~Escapable, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public let targets: IETF.RFC.`9112`.Request.Target.Policy
 
@@ -20,7 +20,7 @@
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
 
-    extension IETF.RFC.`9112`.Request.Line.Coder {
+    extension IETF.RFC.`9112`.Request.Line.Coder where Input: ~Copyable & ~Escapable {
 
         public typealias Output = IETF.RFC.`9112`.Request.Line
 
@@ -37,7 +37,7 @@
 
             guard let method = IETF.RFC.`9110`.Method(rawValue: text) else { throw .invalidMethod(text) }
 
-            let token = Scanning.take(&input) { byte in
+            let token = Scanning.takeText(&input) { byte in
                 byte.bitPattern != 0x20 && byte.bitPattern != 0x0D && byte.bitPattern != 0x0A
             }
             let read: (target: IETF.RFC.`9112`.Request.Target, received: String?)
