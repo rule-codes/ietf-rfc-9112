@@ -112,7 +112,7 @@ let package = Package(
                 .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["Coder"])),
                 .product(name: "Stream Test Support", package: "stream", condition: .when(traits: ["Coder"])),
-                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Coder"])),
             ],
             exclude: ["Fixtures"]
         ),
