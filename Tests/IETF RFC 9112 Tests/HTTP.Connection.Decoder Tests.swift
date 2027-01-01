@@ -264,6 +264,30 @@
         }
 
         @Test
+        func `no request is read after a CONNECT on the same connection`() async throws {
+            let connect = "CONNECT example.org:443 HTTP/1.1\r\nHost: example.org:443\r\n\r\n"
+            let got = await read(Server(), bytes(connect + "GET / HTTP/1.1\r\nHost: a\r\n\r\n"))
+            #expect(got.events == [.head(try request(connect)), .end(Trailers())])
+            #expect(got.error == .connection(.unexpectedHead))
+        }
+
+        @Test
+        func `surrender after a CONNECT gives the rest for a tunnel`() async throws {
+            let connect = "CONNECT example.org:443 HTTP/1.1\r\nHost: example.org:443\r\n\r\n"
+            let pair = Stream.Memory.pair()
+            var writer = pair.first.writer
+            try await Stream.Laws.send(&writer, bytes(connect + "rest"))
+            var messages = Stream.Messages(pair.second.reader, Server(), limit: 65_536)
+            #expect(try await messages.next() == .head(try request(connect)))
+            #expect(try await messages.next() == .end(Trailers()))
+            #expect(!messages.decoder.connection.isReusable)
+            var rest = messages.surrender()
+            #expect(await Stream.Laws.finish(writer, sending: bytes(" of it")) == nil)
+            let got = await Stream.Laws.collect(&rest)
+            #expect(text(got.bytes) == "rest of it")
+        }
+
+        @Test
         func `a close before the first byte is an end without a message`() async {
             let answer = await read(client(expecting: .get), [])
             #expect(answer.clean && answer.events.isEmpty)

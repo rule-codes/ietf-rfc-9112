@@ -173,6 +173,18 @@ struct `HTTP.Connection.Client Tests` {
         #expect(client.state == .finished)
     }
 
+    @Test(arguments: [nil, IETF.RFC.`9112`.Connection.keepAlive])
+    func `a CONNECT request finishes the connection whatever it asks`(option: IETF.RFC.`9112`.Connection?) throws {
+        let head = IETF.RFC.`9112`.Request.Head(line: .init(method: .connect, target: .asterisk))
+        var server = IETF.RFC.`9112`.Connection.Server()
+
+        try server.apply(.head(head, connection: option))
+        try server.apply(.end)
+
+        #expect(server.state == .finished)
+        #expect(!server.isReusable)
+    }
+
     @Test
     func `a head inside a body and an end outside one are refused`() throws {
         var client = IETF.RFC.`9112`.Connection.Client()
@@ -251,6 +263,18 @@ struct `HTTP.Connection.Server Tests` {
             try server.apply(.end)
             #expect(server.isReusable == (option != nil))
         }
+    }
+
+    @Test(arguments: [nil, IETF.RFC.`9112`.Connection.keepAlive])
+    func `a CONNECT request finishes the connection whatever it asks`(option: IETF.RFC.`9112`.Connection?) throws {
+        let head = IETF.RFC.`9112`.Request.Head(line: .init(method: .connect, target: .asterisk))
+        var server = IETF.RFC.`9112`.Connection.Server()
+
+        try server.apply(.head(head, connection: option))
+        try server.apply(.end)
+
+        #expect(server.state == .finished)
+        #expect(!server.isReusable)
     }
 
     @Test

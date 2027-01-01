@@ -1,3 +1,5 @@
+import IETF_RFC_9110
+
 extension IETF.RFC.`9112`.Connection {
 
     @frozen public struct Server: Equatable {
@@ -43,7 +45,9 @@ extension IETF.RFC.`9112`.Connection.Server {
             case .untilClose, .tunnel: throw .closeDelimitedRequest
             case .none, .length, .chunked: break
             }
-            closesAfterMessage = !(connection ?? IETF.RFC.`9112`.Connection(options: [])).persists(over: head.line.version)
+            closesAfterMessage =
+                head.line.method == .connect
+                || !(connection ?? IETF.RFC.`9112`.Connection(options: [])).persists(over: head.line.version)
             state = .body(head.length)
 
         case .end:
