@@ -1,24 +1,24 @@
 [
   {
     "place": "Sources/IETF RFC 9112/Absorbed swift-rfc-9112-coder/Scanning.swift takeText unseen",
-    "digest": "aa4d05a04f632b51-5869a02388f66ae6",
+    "digest": "def9f73b6c57aa9a-fcad19f0278d2898",
     "claim": "safe",
-    "reason": "String(unsafeUninitializedCapacity:initializingUTF8With:) needs a capacity of at least 0 and a returned count from 0 to that capacity. count(_:while:) starts at 0 and only adds 1, and the closure returns index, which starts at 0 and, by `while index < count`, never passes count. Reading into an array first would cost one more allocation.",
-    "writer": 9879
+    "reason": "String(unsafeUninitializedCapacity:initializingUTF8With:) needs a capacity of at least 0 and a returned count from 0 to that capacity. count is at least 0: both callers count it up from 0, takeText(_:while:) through count(_:while:) and trimmedText(_:) as the length up to the last byte that is not whitespace. The closure returns index, which starts at 0 and, by `while index < count`, never passes count. Reading into an array first would cost one more allocation.",
+    "writer": 11720
   },
   {
     "place": "Sources/IETF RFC 9112/Absorbed swift-rfc-9112-coder/Scanning.swift takeText index",
-    "digest": "8ecb2f3fde5a1e02-5869a02388f66ae6",
+    "digest": "4dad98661b28f7a9-fcad19f0278d2898",
     "claim": "safe",
     "reason": "The buffer holds at least count bytes, the capacity asked for on the line that makes it. index starts at 0, only grows, and `while index < count` holds at each write.",
-    "writer": 9879
+    "writer": 11720
   },
   {
-    "place": "Sources/IETF RFC 9112/IETF.RFC.9112.Message.Frame.Section.swift bytes index",
-    "digest": "81af1e79dfcdd590-becf675ac75caa7e",
+    "place": "Sources/IETF RFC 9112/IETF.RFC.9112.Message.Frame.Section.swift end index",
+    "digest": "add9fff415561f08-8bb85be18c1f598c",
     "claim": "safe",
     "reason": "`while index < input.count` stands on the line before, and index is never below 0: Section declares it as 0, and the only writes add 1 in this function or start again with Self().",
-    "writer": 9879
+    "writer": 11720
   },
   {
     "place": "Sources/IETF RFC 9112/HTTP.Transfer.Encoding.swift IETF.RFC.`9112`.Transfer.Encoding.isList result",
