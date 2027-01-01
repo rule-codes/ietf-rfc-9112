@@ -1,8 +1,9 @@
 #if Coder
     import Byte
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1))) struct `Llhttp Tests` {
+    @Suite(.hang) struct `Llhttp Tests` {
         static var listed: [String] {
             Llhttp.differences.values.flatMap { $0 }
         }

@@ -5,6 +5,7 @@
     import IETF_RFC_9112
     import Stream
     import Stream_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias Client = IETF.RFC.`9112`.Connection.Client.Decoder
@@ -123,7 +124,7 @@
         try decoder.decode(input.span)
     }
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `HTTP.Connection.Decoder Tests` {
 
         @Test
