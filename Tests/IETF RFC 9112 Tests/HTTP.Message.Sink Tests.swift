@@ -1,5 +1,6 @@
 import Cardinal
 import IETF_RFC_9112
+import IETF_RFC_9112_Test_Support
 import Testing
 
 private struct Text: IETF.RFC.`9112`.Message.Sink.`Protocol` {
@@ -56,5 +57,15 @@ struct `HTTP.Message.Sink Tests` {
         sink.endOfFields()
 
         #expect(sink.text == "1a\r\n\r\n0\r\n\r\n")
+    }
+
+    @Test
+    func `a sink spells a literal as it writes the same text`() {
+        #expect(IETF.RFC.`9112`.Message.Sink.Laws.spelling(Text(), "HTTP/1.1", observe: \.text))
+    }
+
+    @Test
+    func `a sink writes two texts as it writes them joined`() {
+        #expect(IETF.RFC.`9112`.Message.Sink.Laws.concatenation(Text(), "Host", ": a", observe: \.text))
     }
 }

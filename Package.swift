@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "IETF RFC 9112", targets: ["IETF RFC 9112"])
+        .library(name: "IETF RFC 9112", targets: ["IETF RFC 9112"]),
+        .library(name: "IETF RFC 9112 Test Support", targets: ["IETF RFC 9112 Test Support"]),
     ],
     traits: [
         .trait(name: "Coder", description: "Wire coders for RFC 9112 types")
@@ -99,10 +100,16 @@ let package = Package(
                 .product(name: "Product Macro", package: "product"),
             ]
         ),
+        .target(
+            name: "IETF RFC 9112 Test Support",
+            dependencies: [.target(name: "IETF RFC 9112")],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "IETF RFC 9112 Tests",
             dependencies: [
                 .target(name: "IETF RFC 9112"),
+                .target(name: "IETF RFC 9112 Test Support"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
