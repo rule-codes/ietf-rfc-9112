@@ -14,7 +14,7 @@
             let values = headers.values(.transferEncoding)
             guard !values.isEmpty else { return nil }
 
-            let combined = values.map(\.text).joined(separator: ", ")
+            let combined = values.map({ $0.text }).joined(separator: ", ")
             guard isTokenList(combined) else { throw .transferEncoding(combined) }
             var input = ArraySlice([Byte](utf8: combined))
 
@@ -49,7 +49,7 @@
             let values = headers.values(.connection)
             guard !values.isEmpty else { return nil }
 
-            var input = ArraySlice([Byte](utf8: values.map(\.text).joined(separator: ", ")))
+            var input = ArraySlice([Byte](utf8: values.map({ $0.text }).joined(separator: ", ")))
             do throws(IETF.RFC.`9112`.Connection.Error) {
                 return try IETF.RFC.`9112`.Connection.coder.parse(&input)
             } catch {

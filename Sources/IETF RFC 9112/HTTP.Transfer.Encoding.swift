@@ -24,7 +24,7 @@ extension IETF.RFC.`9112`.Transfer.Encoding {
     public static let deflate = Self(codingName: "deflate")
 
     public static func list(_ encodings: [Self]) -> Self {
-        guard encodings.contains(where: \.isList) else {
+        guard encodings.contains(where: { $0.isList }) else {
             return Self(storage: .list(encodings))
         }
         var flattened: [Self] = []
