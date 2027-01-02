@@ -112,6 +112,22 @@
             #expect(read.text == target)
         }
 
+        @Test(arguments: [
+            "*", "/a?b=c", "http://example.org/a?b", "http://example.org?a=b", "HTTP://[::1]/{a}?b=^", "http://[::1]/a", "/a[]",
+        ])
+        func `a target read from text is the one the coder reads from its octets`(target: String) throws {
+            var input = bytes(target)[...]
+            let read = try IETF.RFC.`9112`.Request.Target.Coder<ArraySlice<Byte>, [Byte]>(policy: .encoded).parse(&input)
+            #expect(try IETF.RFC.`9112`.Request.Target(target, policy: .encoded) == read)
+        }
+
+        @Test(arguments: ["", "/a b", "/a\n", "http://example.org/a b", "/é"])
+        func `a text that is no target is refused`(target: String) {
+            #expect(throws: IETF.RFC.`9112`.Request.Target.Failure.self) {
+                try IETF.RFC.`9112`.Request.Target(target, policy: .encoded)
+            }
+        }
+
         @Test
         func `each forbidden character of a path or a query has its own percent-encoding`() throws {
             let written = ["\"": "%22", "<": "%3C", ">": "%3E", "[": "%5B", "\\": "%5C", "]": "%5D", "^": "%5E", "`": "%60", "{": "%7B", "|": "%7C", "}": "%7D"]

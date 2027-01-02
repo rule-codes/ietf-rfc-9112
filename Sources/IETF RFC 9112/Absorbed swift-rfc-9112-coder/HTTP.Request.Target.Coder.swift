@@ -36,13 +36,7 @@
         }
 
         func read(_ arrived: String) throws(IETF.RFC.`9112`.Request.Target.Failure) -> (target: Output, received: String?) {
-            guard !arrived.isEmpty else { throw .empty }
-            let text =
-                switch policy {
-                case .rejected: arrived
-                case .encoded: IETF.RFC.`9112`.Request.Target.encoded(arrived, method: method)
-                }
-            let target = try IETF.RFC.`9112`.Request.Target(text, method: method)
+            let target = try IETF.RFC.`9112`.Request.Target(arrived, method: method, policy: policy)
             return (target, target.text.utf8.elementsEqual(arrived.utf8) ? nil : arrived)
         }
 
@@ -53,7 +47,19 @@
 
     extension IETF.RFC.`9112`.Request.Target {
 
-        init(_ text: String, method: IETF.RFC.`9110`.Method) throws(Failure) {
+        public init(
+            _ text: String,
+            method: IETF.RFC.`9110`.Method = .get,
+            policy: IETF.RFC.`9112`.Request.Target.Policy = .rejected
+        ) throws(Failure) {
+            guard !text.isEmpty else { throw .empty }
+            switch policy {
+            case .rejected: try self.init(accepted: text, method: method)
+            case .encoded: try self.init(accepted: Self.encoded(text, method: method), method: method)
+            }
+        }
+
+        private init(accepted text: String, method: IETF.RFC.`9110`.Method) throws(Failure) {
             if text == "*" {
                 self = .asterisk
                 return
@@ -116,18 +122,20 @@
                 default: false
                 }
             }
-            guard units.contains(where: isEscaped) else { return text }
+            let escapes = units.count(where: isEscaped)
+            guard escapes > 0 else { return text }
 
-            var encoded = [UInt8](text.utf8.dropLast(units.count))
-            for unit in units {
-                if isEscaped(unit) {
-                    encoded.append(0x25)
-                    encoded.append(contentsOf: String(unit, radix: 16, uppercase: true).utf8)
-                } else {
-                    encoded.append(unit)
-                }
+            var encoded = ""
+            encoded.reserveCapacity(text.utf8.count + 2 * escapes)
+            var copied = text.startIndex
+            for index in units.indices where isEscaped(units[index]) {
+                encoded += text[copied..<index]
+                encoded += "%"
+                encoded += String(units[index], radix: 16, uppercase: true)
+                copied = units.index(after: index)
             }
-            return String(decoding: encoded, as: UTF8.self)
+            encoded += text[copied...]
+            return encoded
         }
 
         func written() throws(Failure) -> String {

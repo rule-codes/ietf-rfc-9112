@@ -8,7 +8,7 @@
     import Testing
 
     private func bytes(_ text: String) -> [Byte] {
-        text.utf8.map(Byte.init(bitPattern:))
+        [Byte](utf8: text)
     }
 
     extension Allocations {
@@ -45,9 +45,17 @@
         @Test
         func `IETF.RFC.9112.Request.Target.Coder.parse(_:)`() throws {
             let input = bytes("/?a[]=1")[...]
-            Self.record("IETF.RFC.`9112`.Request.Target.Coder.parse(_:)", expected: 4) {
+            Self.record("IETF.RFC.`9112`.Request.Target.Coder.parse(_:)", expected: 1) {
                 var rest = input
                 do { Benchmark.consume(try IETF.RFC.`9112`.Request.Target.Coder<ArraySlice<Byte>, [Byte]>(policy: .encoded).parse(&rest)) } catch {}
+            }
+        }
+
+        @Test
+        func `IETF.RFC.9112.Request.Target.init(_:method:policy:)`() {
+            // CEILING: an origin-form target keeps the array of its path segments.
+            Self.record("IETF.RFC.`9112`.Request.Target.init(_:method:policy:)", expected: 1) {
+                do { Benchmark.consume(try IETF.RFC.`9112`.Request.Target("/a")) } catch {}
             }
         }
 
